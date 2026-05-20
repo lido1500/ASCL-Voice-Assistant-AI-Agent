@@ -1,0 +1,46 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+env/
+
+# Environment
+.env
+.env.local
+
+# Project data
+data/chroma/
+data/audio_cache/
+logs/
+*.log
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+
+# HuggingFace caches (when pre-populated)
+.cache/
+hf_cache/
+
+# Piper / models (they live in /opt)
+piper/
+models/
+*.onnx
+*.onnx.json

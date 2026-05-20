@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ascl-voice-agent"
+version = "1.0.0"
+description = "ASCL AI Assistance Tool — bilingual voice agent for Jetson AGX Orin"
+readme = "README.md"
+requires-python = ">=3.8,<3.11"
+authors = [
+    {name = "ASCL — Prince Sultan University"},
+]
+license = {text = "Proprietary (internal PSU / ASCL use)"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-dir]
+"" = "src"
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+python_files = "test_*.py"
+addopts = "-ra --strict-markers"
+
+[tool.black]
+line-length = 88
+target-version = ["py38"]
+
+[tool.ruff]
+target-version = "py38"
+line-length = 88

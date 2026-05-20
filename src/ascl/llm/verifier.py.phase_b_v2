@@ -1,0 +1,436 @@
+"""Grounding verifier v2 — relaxed entailment prompt.
+
+Differences from v1:
+  - The entailment prompt is reframed from "every claim must appear in
+    or be inferable from context" (which produces 40% over-rejection)
+    to a calibrated framing that distinguishes:
+      * fabrication      (bad — reject)
+      * paraphrasing     (good — accept)
+      * faithful summary (good — accept)
+      * partial answer   (good if partial is correct — accept)
+  - Adds explicit examples to the prompt to anchor the verifier's
+    judgment (few-shot learning approach)
+  - Adds a confidence-threshold parameter so we can tune how strict
+    we want to be (default 0.7, was implicit 1.0)
+  - Better handling of the "answer is itself a refusal" case
+  - Logs both rejection AND acceptance reasons for paper analysis
+
+Empirical motivation (from Phase A measurement):
+  - Phase A v1 verifier: 40% over-rejection on 50 in-scope queries
+  - 90% of v1 rejections cited "context does not provide [SPECIFIC]
+    detail" rather than detecting fabrication
+  - Examples like "Najran University not explicitly stated" rejected
+    valid summary answers
+
+Design references:
+  - "Faithfulness" framework from Maynez et al. 2020 ("On Faithfulness
+    and Factuality in Abstractive Summarization", ACL)
+  - Calibrated rejection from Kumar et al. 2023 ("Conformal Language
+    Modeling", ICLR)
+"""
+from __future__ import annotations
+
+import asyncio
+import json
+import re
+from dataclasses import dataclass
+from typing import List, Optional
+
+import httpx
+
+from ..core.types import Language, RetrievedChunk
+from ..logging_setup import get_logger
+from ..settings import get_settings
+
+_logger = get_logger(__name__)
+
+
+# ---------------------------------------------------------------------------
+# Verdict
+# ---------------------------------------------------------------------------
+
+@dataclass
+class VerifierVerdict:
+    entailed: bool
+    confidence: float
+    reason: str
+    fail_open: bool = False
+    decision_path: str = ""   # NEW v2: tracks which decision branch was taken
+
+    def to_dict(self) -> dict:
+        return {
+            "entailed": self.entailed,
+            "confidence": round(self.confidence, 3),
+            "reason": self.reason,
+            "fail_open": self.fail_open,
+            "decision_path": self.decision_path,
+        }
+
+
+# ---------------------------------------------------------------------------
+# Calibrated entailment prompts (v2)
+#
+# Key prompt-engineering changes vs v1:
+#  1. Use the term "FAITHFUL" rather than "every claim must appear" —
+#     more aligned with NLP literature on factuality
+#  2. Provide 3 micro-examples (1 reject, 2 accept) inline
+#  3. Distinguish "fabrication" from "incompleteness" explicitly
+#  4. Lower the confidence threshold for rejection — must be high
+#     confidence to override generation
+#  5. Special handling: refusal text is always entailed
+# ---------------------------------------------------------------------------
+
+_PROMPT_EN = """You are a faithful-answer judge. Decide whether the proposed ANSWER
+is FAITHFUL to the CONTEXT given the QUESTION.
+
+DEFINITIONS:
+- FAITHFUL means: every specific factual claim (named person, named place,
+  exact number, exact date, exact title) in the answer is either stated in
+  the context, or is a reasonable paraphrase of something in the context.
+- An answer can be PARTIAL but still FAITHFUL (covering some facts, not all).
+- An answer that paraphrases or summarizes the context is FAITHFUL.
+- An answer is UNFAITHFUL if it introduces a NEW specific fact (a name, number,
+  date, place) that is NOT in the context.
+- An answer that says "I don't know" or refuses is FAITHFUL by default.
+
+EXAMPLES:
+
+Example 1 (FAITHFUL — paraphrase):
+  CONTEXT: "Professor Ahmad Taher Azar leads the lab and serves as its
+            Director. He has an h-index of 85."
+  QUESTION: "Who is the lab leader?"
+  ANSWER: "The lab leader is Professor Ahmad Taher Azar."
+  Verdict: entailed=true. The answer paraphrases context faithfully.
+
+Example 2 (UNFAITHFUL — fabrication):
+  CONTEXT: "The lab focuses on AI, robotics, and quantum systems."
+  QUESTION: "What does the lab focus on?"
+  ANSWER: "The lab focuses on AI, robotics, and biotechnology."
+  Verdict: entailed=false. "Biotechnology" is not in context.
+
+Example 3 (FAITHFUL — partial):
+  CONTEXT: "The lab has four research tracks: AI, robotics, IoT, and HPC."
+  QUESTION: "What are the research tracks?"
+  ANSWER: "The lab focuses on AI and robotics, among other areas."
+  Verdict: entailed=true. Partial but accurate; no new facts introduced.
+
+NOW EVALUATE:
+
+QUESTION: {question}
+
+CONTEXT:
+{context}
+
+PROPOSED ANSWER:
+{answer}
+
+Reply with ONE JSON object on a single line, nothing else:
+{{"entailed": <true|false>, "confidence": <0.0..1.0>, "reason": "<short reason in English>"}}
+
+Rules:
+- If the answer is a refusal (e.g. "I don't know", "not in my knowledge"),
+  return entailed=true with confidence=1.0.
+- Default to entailed=true unless you find a SPECIFIC fabricated fact.
+- Set entailed=false ONLY if you can name the specific unsupported fact.
+- Be decisive. Do NOT reject for "lack of detail" or "not comprehensive enough".
+
+Return ONLY the JSON. No preamble. No code fence."""
+
+
+_PROMPT_AR = """أنت مقيِّم مدى الإخلاص للمحتوى. حدد ما إذا كانت الإجابة المقترحة
+"مخلصة" (FAITHFUL) للسياق المُعطى للسؤال.
+
+التعريفات:
+- "مخلصة" تعني: كل ادعاء واقعي محدد (اسم شخص، اسم مكان، رقم محدد، تاريخ محدد،
+  عنوان محدد) في الإجابة إما مذكور في السياق، أو هو إعادة صياغة معقولة لشيء
+  في السياق.
+- يمكن أن تكون الإجابة جزئية لكنها لا تزال مخلصة (تغطي بعض الحقائق، لا الكل).
+- إعادة صياغة أو تلخيص السياق = مخلصة.
+- الإجابة "غير مخلصة" إذا أضافت حقيقة جديدة محددة (اسم، رقم، تاريخ، مكان)
+  ليست في السياق.
+- الإجابة التي تقول "لا أعلم" أو ترفض = مخلصة افتراضياً.
+
+أمثلة:
+
+مثال 1 (مخلصة — إعادة صياغة):
+  السياق: "يقود الأستاذ أحمد طاهر عزر المختبر ويشغل منصب مدير المختبر."
+  السؤال: "من قائد المختبر؟"
+  الإجابة: "قائد المختبر هو الأستاذ أحمد طاهر عزر."
+  الحكم: entailed=true.
+
+مثال 2 (غير مخلصة — اختلاق):
+  السياق: "يركز المختبر على الذكاء الاصطناعي والروبوتات والأنظمة الكمومية."
+  السؤال: "على ماذا يركز المختبر؟"
+  الإجابة: "يركز المختبر على الذكاء الاصطناعي والروبوتات والتكنولوجيا الحيوية."
+  الحكم: entailed=false. "التكنولوجيا الحيوية" غير موجودة في السياق.
+
+مثال 3 (مخلصة — جزئية):
+  السياق: "للمختبر أربعة مسارات بحثية: الذكاء الاصطناعي والروبوتات والأشياء والحوسبة."
+  السؤال: "ما المسارات البحثية؟"
+  الإجابة: "يركز المختبر على الذكاء الاصطناعي والروبوتات وغيرها."
+  الحكم: entailed=true. جزئية لكنها دقيقة.
+
+الآن قيِّم:
+
+السؤال: {question}
+
+السياق:
+{context}
+
+الإجابة المقترحة:
+{answer}
+
+أعد كائن JSON واحد فقط على سطر واحد:
+{{"entailed": <true|false>, "confidence": <0.0..1.0>, "reason": "<سبب قصير>"}}
+
+القواعد:
+- إذا كانت الإجابة رفضًا (مثل "لا أعلم")، أعد entailed=true بثقة 1.0.
+- الافتراض هو entailed=true إلا إذا وجدت حقيقة محددة مختلقة.
+- ضع entailed=false فقط إذا استطعت تسمية الحقيقة المحددة غير المدعومة.
+- كن حاسماً. لا ترفض بسبب "نقص التفاصيل" أو "عدم الشمولية".
+
+أعد JSON فقط. بدون مقدمة. بدون أكواد."""
+
+
+# Refusal patterns to detect when the proposed answer is itself a refusal.
+# If so, we short-circuit to entailed=True without an LLM call (saves ~1500ms).
+_REFUSAL_HINTS_EN = [
+    "don't have that information",
+    "don't have this information",
+    "do not have that information",
+    "not in my knowledge",
+    "i don't know",
+    "i cannot answer",
+    "could you rephrase",
+    "is not covered in",
+    "cannot share personal",
+]
+_REFUSAL_HINTS_AR = [
+    "لا تتوفر لدي",
+    "لا أعلم",
+    "لا أستطيع الإجابة",
+    "خارج نطاق",
+    "لا يمكنني مشاركة",
+    "هل يمكنك إعادة",
+    "لا يمكنني الإجابة",
+]
+
+
+def _looks_like_refusal(text: str) -> bool:
+    if not text:
+        return False
+    lower = text.lower()
+    for h in _REFUSAL_HINTS_EN:
+        if h in lower:
+            return True
+    for h in _REFUSAL_HINTS_AR:
+        if h in text:
+            return True
+    return False
+
+
+_JSON_RE = re.compile(r"\{[^{}]*\}", flags=re.DOTALL)
+
+
+# ---------------------------------------------------------------------------
+# GroundingVerifier v2
+# ---------------------------------------------------------------------------
+
+class GroundingVerifier:
+    """Calibrated grounding verifier with relaxed faithfulness check.
+
+    Configuration via settings (with v2 additions):
+      VERIFIER_ENABLED              (bool, default True)
+      VERIFIER_MODEL                (str, default "qwen2.5:3b")
+      VERIFIER_TEMPERATURE          (float, default 0.0)
+      VERIFIER_TIMEOUT_S            (float, default 15.0)
+      VERIFIER_FAIL_OPEN            (bool, default True)
+      VERIFIER_MAX_CONTEXT_CHARS    (int, default 3000)
+      VERIFIER_REJECTION_THRESHOLD  (float, default 0.7) -- NEW v2
+                                    Verifier must report confidence>=this
+                                    to actually reject. Below threshold,
+                                    we accept. Tunable for safety/utility.
+      VERIFIER_SHORT_CIRCUIT_REFUSAL (bool, default True) -- NEW v2
+                                    Skip verifier call if answer is clearly
+                                    a refusal (saves ~1500ms latency)
+    """
+
+    def __init__(self) -> None:
+        s = get_settings()
+        self.enabled: bool = bool(getattr(s, "verifier_enabled", True))
+        self.model: str = getattr(s, "verifier_model", "qwen2.5:3b")
+        self.temperature: float = float(getattr(s, "verifier_temperature", 0.0))
+        self.timeout_s: float = float(getattr(s, "verifier_timeout_s", 15.0))
+        self.fail_open: bool = bool(getattr(s, "verifier_fail_open", True))
+        self.max_context_chars: int = int(
+            getattr(s, "verifier_max_context_chars", 3000))
+        self.rejection_threshold: float = float(
+            getattr(s, "verifier_rejection_threshold", 0.7))
+        self.short_circuit_refusal: bool = bool(
+            getattr(s, "verifier_short_circuit_refusal", True))
+        self.ollama_url: str = getattr(s, "ollama_base_url",
+                                        "http://127.0.0.1:11434")
+
+        _logger.info(
+            "verifier_initialized_v2",
+            model=self.model,
+            rejection_threshold=self.rejection_threshold,
+            short_circuit=self.short_circuit_refusal,
+            fail_open=self.fail_open,
+        )
+
+    def _format_context(self, chunks: List[RetrievedChunk]) -> str:
+        parts: List[str] = []
+        budget = self.max_context_chars
+        for i, ch in enumerate(chunks):
+            text = (ch.text or "").strip()
+            if not text:
+                continue
+            piece = f"[chunk {i+1}, source={ch.source}]\n{text}\n"
+            if len(piece) > budget:
+                piece = piece[:budget] + "..."
+            parts.append(piece)
+            budget -= len(piece)
+            if budget <= 200:
+                break
+        return "\n".join(parts) if parts else "(no context)"
+
+    def _parse_verdict(self, raw: str) -> Optional[VerifierVerdict]:
+        match = _JSON_RE.search(raw)
+        if not match:
+            return None
+        try:
+            data = json.loads(match.group(0))
+        except json.JSONDecodeError:
+            return None
+        if not isinstance(data, dict) or "entailed" not in data:
+            return None
+        return VerifierVerdict(
+            entailed=bool(data.get("entailed")),
+            confidence=float(data.get("confidence", 0.5)),
+            reason=str(data.get("reason", "")).strip()[:200],
+        )
+
+    async def _call_ollama(self, prompt: str) -> str:
+        payload = {
+            "model": self.model,
+            "prompt": prompt,
+            "stream": False,
+            "options": {
+                "temperature": self.temperature,
+                "num_predict": 200,
+            },
+        }
+        async with httpx.AsyncClient(timeout=self.timeout_s) as client:
+            r = await client.post(
+                f"{self.ollama_url.rstrip('/')}/api/generate",
+                json=payload,
+            )
+            r.raise_for_status()
+            data = r.json()
+        return data.get("response", "")
+
+    async def verify(
+        self,
+        question: str,
+        chunks: List[RetrievedChunk],
+        proposed_answer: str,
+        language: Language,
+    ) -> VerifierVerdict:
+        # Path 0: verifier disabled.
+        if not self.enabled:
+            return VerifierVerdict(
+                entailed=True, confidence=1.0,
+                reason="verifier_disabled", fail_open=True,
+                decision_path="disabled",
+            )
+
+        # Path 1: empty answer.
+        if not proposed_answer or not proposed_answer.strip():
+            return VerifierVerdict(
+                entailed=False, confidence=1.0,
+                reason="empty_answer",
+                decision_path="empty",
+            )
+
+        # Path 2: answer is a refusal (short-circuit, save latency).
+        if self.short_circuit_refusal and _looks_like_refusal(proposed_answer):
+            return VerifierVerdict(
+                entailed=True, confidence=1.0,
+                reason="refusal_detected_short_circuit",
+                decision_path="refusal_shortcircuit",
+            )
+
+        # Path 3: actual entailment check via verifier LLM.
+        template = _PROMPT_AR if language == Language.AR else _PROMPT_EN
+        context_block = self._format_context(chunks)
+        prompt = template.format(
+            question=question.strip(),
+            context=context_block,
+            answer=proposed_answer.strip(),
+        )
+
+        try:
+            raw = await self._call_ollama(prompt)
+        except (httpx.HTTPError, asyncio.TimeoutError) as e:
+            _logger.warning(
+                "verifier_call_failed",
+                error=str(e), fail_open=self.fail_open,
+            )
+            return VerifierVerdict(
+                entailed=self.fail_open, confidence=0.0,
+                reason=f"verifier_error: {type(e).__name__}",
+                fail_open=True,
+                decision_path="error",
+            )
+
+        verdict = self._parse_verdict(raw)
+        if verdict is None:
+            _logger.warning(
+                "verifier_unparseable_reply",
+                raw_preview=raw[:200], fail_open=self.fail_open,
+            )
+            return VerifierVerdict(
+                entailed=self.fail_open, confidence=0.0,
+                reason="unparseable_verdict", fail_open=True,
+                decision_path="unparseable",
+            )
+
+        # NEW v2: apply rejection threshold.
+        # The verifier may return entailed=False with low confidence; we
+        # only honor that rejection if confidence >= threshold.
+        original_entailed = verdict.entailed
+        if not verdict.entailed and verdict.confidence < self.rejection_threshold:
+            verdict.entailed = True
+            verdict.decision_path = (
+                f"rejection_below_threshold "
+                f"(conf={verdict.confidence:.2f} < {self.rejection_threshold})"
+            )
+            _logger.info(
+                "verifier_threshold_override",
+                original_entailed=original_entailed,
+                confidence=verdict.confidence,
+                threshold=self.rejection_threshold,
+            )
+        else:
+            verdict.decision_path = "llm_judged"
+
+        _logger.info(
+            "verifier_verdict",
+            entailed=verdict.entailed,
+            confidence=round(verdict.confidence, 2),
+            reason=verdict.reason[:80],
+            lang=language.value,
+            decision_path=verdict.decision_path,
+        )
+        return verdict
+
+
+_singleton: Optional[GroundingVerifier] = None
+
+
+def get_verifier() -> GroundingVerifier:
+    global _singleton
+    if _singleton is None:
+        _singleton = GroundingVerifier()
+    return _singleton

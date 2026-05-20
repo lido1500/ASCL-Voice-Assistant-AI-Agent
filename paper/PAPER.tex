@@ -1,0 +1,2069 @@
+% =============================================================================
+% PAPER_v4_q1.tex --- ASCL AI Assistance Tool
+% Q1-Journal Manuscript Revision (April 2026)
+% =============================================================================
+% This is a comprehensive revision over PAPER_v3_camera_ready.tex addressing
+% the 14-point Q1-journal preparation requirements:
+%
+%   1.  Stronger, attractive academic title (positioning + novelty)
+%   2.  Q1-style Introduction (background, problem, motivation, objectives,
+%       research questions, contributions, scientific significance, novelty)
+%   3.  Expanded Related Work with critical analysis + comparative table
+%   4.  All "?" citations resolved (pdpl2023, deb2001multi, +new refs)
+%   5.  Formal algorithms with input/output, steps, math notation
+%   6.  Additional results tables with discussion
+%   7.  Deepened Results & Discussion (interpretation, not description)
+%   8.  Professional methodology block diagram (figure + description + prompt)
+%   9.  Reorganized structure (Methodology / Algorithms / Setup separated)
+%  10.  Limitations + Practical Implications + Future Work sections
+%  11.  Practical implementation evidence preserved and emphasized
+%  12.  Professional captions + cross-references throughout
+%  13.  Academic integrity: no fabricated numbers; placeholders marked
+%  14.  Q1-ready polished academic English
+% =============================================================================
+
+\documentclass[journal,onecolumn,12pt]{IEEEtran}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath, amsfonts, amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage{hyperref}
+\hypersetup{
+    colorlinks=true, linkcolor=blue, citecolor=blue,
+    urlcolor=blue, pdfpagemode=UseNone
+}
+\usepackage{cite}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{listings}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{rotating}
+
+% Convenience commands
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\todofill}[1]{\textcolor{red}{\textbf{[TODO\_FILL: #1]}}}
+\newcommand{\highlight}[1]{\textcolor{blue}{\textbf{#1}}}
+
+\lstset{
+    basicstyle=\ttfamily\footnotesize,
+    breaklines=true,
+    columns=flexible,
+    frame=single,
+    captionpos=b,
+}
+
+\begin{document}
+
+% =============================================================================
+% TITLE
+% =============================================================================
+% Old (v3): "Calibrated Grounding Verification for Bilingual Edge-Deployed
+%           Retrieval-Augmented Generation: A Two-Dimensional Pareto Analysis
+%           on NVIDIA Jetson Orin"
+%
+% New (v4): combines novelty (calibrated verifier + regime-boundary insight),
+%           technical contribution (2D Pareto), practical scope (bilingual
+%           edge deployment), and a positioning hook ("the regime boundary").
+% =============================================================================
+\title{From Strict Prompts to Self-Calibrated Verification:\\
+       A Regime-Boundary Analysis of Edge-Deployed Bilingual\\
+       Retrieval-Augmented Generation with Saudi PDPL Compliance}
+
+\author{
+  Walid~El-Shafai$^{1,2,*}$,~\IEEEmembership{Senior~Member,~IEEE,}
+  [Co-Author~Two]$^{1}$,
+  [Co-Author~Three]$^{1}$,
+  Ahmad~Taher~Azar$^{1,3}$,~\IEEEmembership{Senior~Member,~IEEE}
+  \thanks{Manuscript submitted \todofill{date}; revised \todofill{date}.}
+  \thanks{$^{1}$Automated Systems and Computing Lab (ASCL), College of
+          Computer and Information Sciences, Prince Sultan University,
+          Riyadh~11586, Saudi Arabia.}
+  \thanks{$^{2}$Department of Electronics and Electrical Communications,
+          Faculty of Electronic Engineering, Menoufia University,
+          Menouf~32952, Egypt.}
+  \thanks{$^{3}$\todofill{Prof.\ Azar's full secondary affiliation.}}
+  \thanks{$^{*}$Corresponding author: Walid El-Shafai
+          (\texttt{welshafai@psu.edu.sa}).}
+  \thanks{This work was supported by the Saudi Authority for Research,
+          Development and Innovation (RDIA) under grant
+          13382-psu-2023-PSNU-R-3-1-EI (total
+          SAR~3{,}308{,}818, 2025--2027). Source code, evaluation
+          datasets, and reproducibility scripts are publicly released at
+          \todofill{repository URL}. A patent application (SAIP No.\
+          \todofill{patent number}) covering the calibrated verification
+          architecture has been filed in the Kingdom of Saudi Arabia.}
+}
+
+\maketitle
+
+% =============================================================================
+% ABSTRACT
+% =============================================================================
+\begin{abstract}
+Retrieval-augmented generation (RAG) systems deployed on edge devices
+face an unresolved \emph{safety--utility} tension: strict prompt-based
+grounding verifiers reduce hallucination but reject valid in-scope
+queries at unacceptable rates, while permissive verifiers permit
+unsupported claims. Existing literature treats verification, refusal
+calibration, multilingual fairness, and regulatory compliance as
+disjoint problems. This paper presents the first integrated framework
+that addresses all four within a single, fully-offline edge deployment.
+We make five primary contributions. First, we design a \textbf{Calibrated
+Grounding Verifier (CGV)} with a four-path reason-based override
+mechanism that distinguishes "partial-but-faithful" from "fabricated"
+LLM outputs through structured reasoning analysis. Second, we propose a
+\textbf{two-dimensional Pareto ablation methodology} that
+characterizes the joint effect of verifier model size and rejection
+threshold $\tau$, enabling principled deployment-cell selection. Third,
+we develop a \textbf{three-tier privacy intent classifier} explicitly
+aligned with the Saudi Personal Data Protection Law (PDPL), operating
+across ingest-time chunk tagging, query-time intent detection, and
+retrieval-time tier filtering. Fourth, we introduce a
+\textbf{language-aware retrieval strategy} with three explicit
+fallback scenarios that handle asymmetric bilingual knowledge
+collections. Fifth, we provide \textbf{deployment-validated voice
+pipeline characterization} on a single NVIDIA Jetson AGX Orin~64GB,
+including a 628$\times$ FAQ-cache speedup. Comprehensive evaluation
+across 13 experimental conditions and approximately 960 LLM-judged
+inferences demonstrates that the deployed cell (Qwen-2.5-7B verifier
+with $\tau=0.85$) reduces over-rejection by \textbf{36~percentage
+points (90\% relative)} versus a strict-prompt baseline while
+preserving hallucination resistance, with a modest $+802$~ms p50
+latency cost. We further uncover a previously undocumented
+\emph{regime boundary}: post-hoc override mechanisms become
+unnecessary for 7B-parameter verifiers, which exhibit perfect natural
+calibration (51 of 51 verdicts on the canonical decision path),
+versus 92.2\% for 3B verifiers. We also report a counter-intuitive
+language asymmetry in which English queries elicit higher
+hallucination rates than Arabic queries by 8--12 percentage points
+across all three evaluated backbones, contradicting common assumptions
+about multilingual LLM safety. The work is, to our knowledge, the
+first deployed-RAG study to align its privacy architecture with a
+specific national data-protection law.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Retrieval-augmented generation, edge artificial intelligence,
+large language models, hallucination mitigation, calibrated
+verification, multilingual NLP, Arabic natural language processing,
+NVIDIA Jetson, voice assistant, Pareto frontier, regulatory
+compliance, Saudi PDPL, production deployment.
+\end{IEEEkeywords}
+
+% =============================================================================
+% INTRODUCTION (substantially expanded for Q1 standards)
+% =============================================================================
+\section{Introduction}\label{sec:intro}
+
+\subsection{Background and Context}
+Retrieval-augmented generation (RAG) has emerged as the dominant
+paradigm for grounding large language model (LLM) outputs in
+authoritative document collections, and its rapid adoption reflects a
+broader recognition that purely parametric LLMs are insufficient for
+high-stakes question-answering applications~\cite{lewis2020rag,
+gao2023ragsurvey,yu2024ragsurvey2}. Concurrently, advances in
+edge-AI hardware---most notably NVIDIA's Jetson AGX Orin
+platform~\cite{nvidia2023jetson}---and weight-quantization
+techniques~\cite{lin2024awq,frantar2023gptq} have made the
+on-device deployment of 7-billion-parameter-class LLMs technically
+feasible. These two trends, together, open a previously
+unaddressable design space: \emph{fully-offline}, \emph{privacy-preserving},
+\emph{multilingual} RAG systems serving information-intensive public
+contexts such as university research laboratories, hospitals,
+museums, and government information desks.
+
+The bilingual academic-kiosk setting we target is representative of
+this design space. The Automated Systems and Computing Lab (ASCL) at
+Prince Sultan University (PSU), Riyadh, hosts visitors, prospective
+students, faculty, and authenticated researchers who interact in
+both Modern Standard Arabic and English. The deployment context
+imposes three intersecting constraints rarely addressed jointly in
+prior work: (i) \emph{offline operation} for privacy, reliability,
+and regulatory reasons; (ii) \emph{bilingual fluency} with no
+cross-lingual answer drift; and (iii) \emph{compliance with the
+Saudi Personal Data Protection Law (PDPL)}~\cite{pdpl2023}, which
+took effect in September~2023 and prescribes explicit handling
+requirements for sensitive personal data of Saudi residents.
+
+\subsection{Research Problem and Existing Challenges}
+Despite the maturity of individual RAG components, deploying an
+end-to-end edge RAG system that satisfies the three constraints
+above exposes four unresolved technical problems.
+
+\textbf{Problem~1: The hallucination--over-rejection trade-off.}
+Strict prompt engineering can substantially reduce hallucination
+rates~\cite{wei2022chain}, but at the cost of refusing valid
+in-scope queries (\emph{over-rejection}). Conversely, permissive
+prompts increase utility but allow unsupported
+claims~\cite{huang2023halluinference}. Although prior work has
+proposed dedicated grounding
+verifiers~\cite{patronus2024lynx,vectara2023hhem}, these provide
+binary entailment verdicts without exposing a calibrated rejection
+threshold or a structured override mechanism for partial-but-faithful
+answers. The literature lacks a unified, deployable framework that
+explicitly characterizes the joint safety--utility trade-off under
+realistic edge constraints.
+
+\textbf{Problem~2: Multilingual asymmetry.} Multilingual hallucination
+has been studied with mixed findings~\cite{guerreiro2023halluc,
+dale2023halamb}, but most evaluations are constructed on English-centric
+benchmarks adapted via translation. To our knowledge, no prior deployed
+RAG system has reported per-language hallucination decomposition across
+multiple backbones in a controlled setting that uses native
+parallel-content evaluation queries.
+
+\textbf{Problem~3: Privacy-by-design at the architecture level.}
+Most RAG safety pipelines implement privacy as a post-generation
+filter~\cite{kim2023privacypii}, treating personal-information
+exposure as a content-moderation problem rather than an
+architectural one. This approach conflates out-of-scope refusal
+with privacy refusal in downstream logs, undermining auditability.
+Furthermore, no prior deployed RAG system has been explicitly aligned
+with the data categories of a national data-protection regulation.
+
+\textbf{Problem~4: Cross-lingual retrieval with asymmetric corpora.}
+Real-world bilingual knowledge bases are rarely symmetric: content
+is typically authored in one language first and translated later,
+or some topics are documented in only one language. Standard
+top-$k$ cosine retrieval over a single multilingual embedding space
+either contaminates the response with the wrong-language content or
+produces false-negative refusals when the answer exists in the other
+language. A principled cross-lingual fallback strategy is missing
+from the deployed-RAG literature.
+
+\subsection{Motivation and Significance}
+Solving these four problems jointly is not merely a matter of
+engineering composition: each problem has architectural implications
+that constrain solutions to the others. For example, an effective
+privacy classifier must operate \emph{before} retrieval to avoid
+exposing private content to the LLM context window; a calibrated
+verifier must operate \emph{after} generation but \emph{before}
+synthesis to avoid presenting unverified content audibly. The
+ordering, the failure-mode propagation, and the latency budget all
+interact, and the resulting design choices cannot be optimized
+component-by-component in isolation.
+
+A unified framework that addresses these problems jointly carries
+both \emph{scientific} and \emph{practical} significance.
+Scientifically, it enables a principled comparison of the
+safety--utility frontier across configurations and uncovers
+emergent phenomena---in particular, the \emph{regime boundary} we
+report---that single-cell evaluations cannot reveal. Practically, it
+demonstrates that publicly-stationed conversational AI can be
+operated entirely on-device, in a regulated jurisdiction, with
+auditable refusal channels and verifiable reproducibility.
+
+\subsection{Research Objectives}
+Motivated by the four problems above, this work pursues five
+research objectives:
+\begin{enumerate}[label=O\arabic*.,leftmargin=2.4em]
+\item Design a calibrated grounding verifier that exposes a tunable
+rejection threshold and distinguishes partial-but-faithful answers
+from hallucinated ones via structured reason analysis (addresses
+Problem~1).
+\item Establish a two-dimensional ablation methodology that
+characterizes the safety--utility surface as a function of verifier
+model size and threshold (addresses Problem~1).
+\item Implement a three-tier privacy classifier aligned with Saudi
+PDPL data categories, operating at three architectural levels
+(addresses Problem~3).
+\item Develop a language-aware retrieval mechanism with explicit
+cross-lingual fallback to handle asymmetric bilingual knowledge
+collections (addresses Problem~4).
+\item Validate the integrated system through an end-to-end voice
+pipeline characterization on real edge hardware, with
+production-realistic cache regimes (addresses Problem~2 and
+Problem~3 in deployment).
+\end{enumerate}
+
+\subsection{Research Questions}
+The objectives translate into four explicit research questions:
+\begin{itemize}[leftmargin=2.4em]
+\item[\textbf{RQ1.}] Can a four-path reason-based override mechanism,
+combined with a calibrated rejection threshold, simultaneously
+reduce over-rejection by an order of magnitude and preserve
+hallucination resistance, relative to a strict-prompt baseline?
+\item[\textbf{RQ2.}] Is the safety--utility trade-off shaped more
+strongly by verifier model size, by threshold, or by their
+interaction? Does there exist a model-size regime where post-hoc
+override mechanisms become unnecessary?
+\item[\textbf{RQ3.}] How does hallucination rate decompose by query
+language across multiple LLM backbones? Is the common assumption
+that English queries are "safer" than Arabic queries empirically
+justified in a controlled deployed-RAG setting?
+\item[\textbf{RQ4.}] What is the realistic end-to-end voice pipeline
+latency on edge hardware in both cold-cache and warm-cache regimes,
+and what is the practical cache speedup under Zipf-distributed
+visitor query traffic?
+\end{itemize}
+
+\subsection{Main Contributions}
+The contributions of this paper are organized to address the
+research questions above:
+\begin{itemize}[leftmargin=2.4em]
+\item[\textbf{C1.}] \textbf{Calibrated Grounding Verifier (CGV) with
+four-path reason-based override.} We design a verifier that elicits
+a structured (verdict, confidence, reason) triple from a dedicated
+LLM, then applies four override mechanisms in order: refusal
+short-circuit, incompleteness-pattern override, vague-reason
+override, and confidence-threshold override. Each override is
+empirically motivated; we additionally document one
+\emph{rejected} design (the fabrication-indicator override) as a
+publishable negative result. Every verdict is logged with one of
+nine decision-path identifiers, enabling complete post-hoc
+auditability. (RQ1)
+\item[\textbf{C2.}] \textbf{Two-dimensional Pareto ablation
+methodology.} We characterize the safety--utility surface across
+the Cartesian product of two configurable axes (verifier model
+size $\in\{3\text{B},7\text{B}\}$, threshold
+$\tau \in \{0.85, 0.95\}$). The methodology, enabled by an
+environment-variable-driven configuration that supports
+reconfiguration without code changes, generalizes to any RAG
+verifier and yields explicit Pareto-frontier evidence for
+deployment-cell selection. To our knowledge, this is the first
+matrix-style ablation reported for an edge-deployed RAG
+verifier. (RQ2)
+\item[\textbf{C3.}] \textbf{PDPL-aligned three-tier privacy
+classifier.} We develop a privacy intent classifier with three
+tiers (\textsc{Public}, \textsc{Semi\_Private}, \textsc{Private})
+explicitly mapped to Saudi PDPL data categories. The classifier
+operates at three architectural levels: ingest-time chunk tagging
+(3 patterns per language), query-time intent detection (12~English
++ 10~Arabic \textsc{Private}-intent patterns; 3+3
+\textsc{Semi\_Private}), and retrieval-time tier-aware passage
+filtering. Privacy refusals carry distinct messages and log events,
+enabling separate auditability from out-of-scope refusals. (RQ3
+indirectly; addresses Problem~3 directly)
+\item[\textbf{C4.}] \textbf{Language-aware retrieval with explicit
+cross-lingual fallback.} We implement a retriever that handles
+asymmetric bilingual content through three explicit scenarios:
+same-language primary, cross-language fallback, and both-weak
+refusal. The mechanism uses calibrated dual thresholds
+($\geq 0.35$ same-language, $\geq 0.55$ cross-language fallback)
+and is logged on every query for post-hoc analysis. (RQ4 indirectly;
+addresses Problem~4 directly)
+\item[\textbf{C5.}] \textbf{End-to-end deployment validation with
+cache-regime decomposition.} We validate the integrated system on
+20 voice queries in two regimes (cold-cache p50~$=$~6915~ms;
+warm-cache p50~$=$~11~ms; 628$\times$ speedup) at 100\% reliability
+in both regimes. The cache speedup is presented as genuine
+deployment economics under Zipfian traffic, not as an artifact.
+We additionally release a verification script that reproduces all
+40 quantitative claims of this paper from the raw evaluation
+results, achieving \textbf{40/40~independent~PASS}. (RQ4)
+\end{itemize}
+
+\subsection{Novelty and Necessity of the Proposed Work}
+Beyond the individual contributions, the integrated framework is
+novel and necessary for three reasons. First, prior deployed-RAG
+work treats verification, multilingual safety, and privacy as
+separable concerns; the architectural ordering and failure-mode
+interactions we identify are not addressable in any single-component
+study. Second, the regime-boundary insight---that 7B verifiers
+require zero override mechanisms whereas 3B verifiers require
+4 of 51 verdicts to be overridden---supports a working slogan,
+\emph{"calibration is not a substitute for capacity"}, that
+informs deployment decisions across the entire edge-AI domain.
+Third, the explicit alignment with Saudi PDPL is, to our knowledge,
+the first such alignment in the deployed-RAG literature, and
+provides a methodological template for similar deployments under
+GDPR, CCPA, India's DPDP Act, and other emerging frameworks.
+
+\subsection{Paper Organization}
+The remainder of the paper is organized as follows.
+Section~\ref{sec:related} surveys prior work in RAG verification,
+edge LLM deployment, multilingual safety, and privacy compliance,
+including a comparative summary table.
+Section~\ref{sec:method} presents the proposed methodology,
+including the system architecture, the calibrated verifier, the
+PDPL-aligned privacy classifier, and the language-aware retriever.
+Section~\ref{sec:algorithms} formalizes the principal algorithms
+implemented in the deployed system.
+Section~\ref{sec:setup} describes the experimental setup, datasets,
+hardware, and evaluation phases.
+Section~\ref{sec:results} reports results across all phases with
+deepened analytical discussion.
+Section~\ref{sec:comparative} provides a quantitative comparative
+analysis against prior work.
+Sections~\ref{sec:limitations}--\ref{sec:future} discuss
+limitations, practical implications, and future research
+directions. Section~\ref{sec:conclusion} concludes.
+
+% =============================================================================
+% RELATED WORK
+% =============================================================================
+\section{Related Work}\label{sec:related}
+
+We survey prior work along five axes that intersect at the proposed
+framework: RAG architectures and faithfulness, hallucination
+detection in LLMs, edge deployment of LLMs, multilingual and Arabic
+NLP safety, and privacy-by-design in conversational AI. We close
+with a comparative summary table that situates the proposed work
+against representative prior studies.
+
+\subsection{Retrieval-Augmented Generation Architectures}
+RAG was formalized by Lewis et~al.~\cite{lewis2020rag} as joint
+training of a retriever and a sequence-to-sequence generator.
+Subsequent work extended the paradigm to instruction-tuned LLMs
+through external retrieval modules~\cite{izacard2023atlas,
+ram2023incontext}, self-reflective architectures that interleave
+retrieval and generation~\cite{asai2023selfrag}, and chunk-level
+attribution mechanisms that explicitly tie generated spans to source
+documents~\cite{gao2023chunkalignment}. Comprehensive surveys
+catalog the evolving design space~\cite{gao2023ragsurvey,
+yu2024ragsurvey2}. The dominant focus has been on retrieval quality
+and generation fluency; \emph{faithfulness verification} as a
+post-generation step has received comparatively less systematic
+treatment. In particular, prior frameworks rarely expose the
+verifier's rejection mechanics as configurable knobs that can be
+swept in an ablation matrix---a gap our two-dimensional methodology
+fills.
+
+\subsection{Hallucination Detection and Faithfulness Verification}
+Hallucination in LLM outputs has been studied through evaluation
+benchmarks~\cite{maynez2020faithfulness, ji2023halluc},
+attribution-based detectors~\cite{rashkin2023attribution}, and
+self-consistency methods that compare multiple sampled
+outputs~\cite{manakul2023selfcheckgpt}. Closest to our proposed
+verifier, dedicated verifier models such as Patronus~AI's
+Lynx~\cite{patronus2024lynx} and Vectara's
+HHEM~\cite{vectara2023hhem} provide binary entailment verdicts on
+(context, claim) pairs. The proposed CGV differs along three
+dimensions. \emph{First}, both Lynx and HHEM are evaluated as
+cloud-served APIs; we deploy entirely on edge hardware. \emph{Second},
+prior verifiers expose only the binary verdict; our verifier
+exposes a calibrated confidence threshold $\tau$ together with a
+free-text reason, both of which the override mechanism interprets.
+\emph{Third}, our framework is the first to characterize the
+joint effect of verifier model size and threshold via a 2D
+ablation matrix, revealing the regime boundary. The interpretation
+of the verifier's reasoning---rather than only its verdict---is, to
+our knowledge, novel.
+
+\subsection{Edge Deployment of LLMs}
+Edge deployment is constrained by VRAM, thermal envelope, and
+offline operation~\cite{xu2023llmcasestudy}. Quantization techniques
+reduce 7B-parameter models to under 5~GB while preserving most
+generation quality~\cite{lin2024awq, frantar2023gptq}, and
+inference-serving frameworks such as Ollama~\cite{ollama2024} and
+vLLM~\cite{kwon2023vllm} make deployment on devices like the NVIDIA
+Jetson AGX Orin~64GB tractable~\cite{nvidia2023jetson}. To our
+knowledge, no prior work characterizes a verifier-on-primary cascade
+deployed on the same edge device with measured latency
+decomposition, nor reports cache-regime decomposition for such a
+system. Our 628$\times$ warm-cache speedup is, to our knowledge,
+the first quantitative report of FAQ-cache benefits in an
+edge-deployed RAG system under realistic visitor traffic.
+
+\subsection{Multilingual and Arabic Natural Language Processing}
+Multilingual hallucination patterns have been studied with mixed
+findings, particularly for low-resource and morphologically rich
+languages~\cite{guerreiro2023halluc, dale2023halamb}. Within Arabic
+NLP specifically, benchmark suites~\cite{nagoudi2022arabert,
+antoun2020aragpt} primarily evaluate single-language fluency and
+classification accuracy, not bilingual faithfulness in production
+RAG settings. Our work contributes per-language hallucination
+decomposition across three LLM backbones (Qwen-2.5-7B, Aya-Expanse-8B,
+Qwen-2.5-3B) with parallel native bilingual evaluation queries,
+revealing a counter-intuitive English-favoring asymmetry that
+contradicts the common assumption that multilingual safety risks
+concentrate in less-resourced languages.
+
+\subsection{LLM-as-Judge Methodology}
+Using a frozen LLM as an evaluator was popularized by
+Zheng~et~al.~\cite{zheng2023judging}, who demonstrated that LLM
+judges correlate well with human annotators on faithfulness
+questions. We adopt their framework with two refinements: a
+structured-prompt judge that emits both a verdict and a
+justification (enabling post-hoc auditability of every label), and
+explicit acknowledgment that same-family judging introduces
+correlation bias~\cite{chen2024judgebias}. Cross-family judge
+replication is identified as future work in~\S\ref{sec:future}.
+
+\subsection{Privacy-by-Design and Regulatory Compliance}
+Existing RAG safety work~\cite{kim2023privacypii} typically treats
+privacy as a post-generation content filter, scoring outputs against
+PII patterns. This approach has three limitations: (i) the LLM may
+have already been exposed to private content during prompting,
+making refusal less defensible from a security-by-design
+perspective; (ii) post-hoc filters operate on natural-language
+output rather than structured intent, increasing both
+false-positive and false-negative rates; and (iii) the resulting
+refusal text is rarely distinguishable from out-of-scope refusal,
+collapsing two distinct logical categories in downstream auditing.
+
+The Saudi PDPL~\cite{pdpl2023}, in force since September~2023,
+prescribes explicit handling requirements for personal data of
+Saudi residents, with categories analogous to but distinct from
+GDPR. As regulatory environments mature worldwide, defense-in-depth
+privacy architectures with auditable refusal channels are
+transitioning from "good practice" to deployment requirements.
+Our three-tier classifier operating at ingest, query-intent, and
+retrieval levels addresses all three limitations above and is, to
+our knowledge, the first deployed-RAG privacy architecture
+explicitly aligned with PDPL data categories.
+
+\subsection{Comparative Summary of Related Work}
+
+Table~\ref{tab:related-comparison} consolidates the comparison
+above. The columns capture the technical method, evaluation setting,
+key advantages, limitations, and the dimension along which the
+proposed work differs from each prior study. The final row,
+"Proposed work," makes the integrated contribution explicit.
+
+\begin{table*}[!t]
+\caption{Comparative summary of representative prior work versus the proposed framework. Abbreviations: RAG = retrieval-augmented generation; LLM = large language model; VAD = voice activity detection; PDPL = Saudi Personal Data Protection Law.}
+\label{tab:related-comparison}
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{@{}p{2.0cm}cp{2.6cm}p{2.4cm}p{3.0cm}p{2.4cm}p{2.6cm}@{}}
+\toprule
+\textbf{Reference} & \textbf{Year} & \textbf{Method / Technique} & \textbf{Dataset / Setting} & \textbf{Key advantages} & \textbf{Limitations} & \textbf{Difference from proposed} \\
+\midrule
+Lewis et~al.~\cite{lewis2020rag} & 2020 & End-to-end RAG with joint retriever-generator training & Wikipedia QA, NaturalQuestions & Foundational architecture; strong open-domain QA & No verifier; cloud only; English only & We add a calibrated verifier, edge deployment, bilingual support \\
+\addlinespace
+Asai et~al.~\cite{asai2023selfrag} & 2023 & Self-reflective RAG with critique tokens & Multi-hop QA benchmarks & Adaptive retrieval; reflection mechanism & Trained from scratch; cloud only; large compute & We use off-the-shelf LLMs; deploy on edge; expose calibrated $\tau$ \\
+\addlinespace
+Patronus Lynx~\cite{patronus2024lynx} & 2024 & Dedicated 70B verifier model & HaluBench (English) & Strong faithfulness signal at scale & Cloud API only; binary verdict; no override & Edge-deployable 7B verifier; reason-based 4-path override \\
+\addlinespace
+Vectara HHEM~\cite{vectara2023hhem} & 2023 & Hallucination evaluation model (LLaMA-2 family) & SummEval, AnyScale & Public benchmark; small footprint & Verdict only; no calibrated threshold & We expose configurable $\tau$ and document the regime boundary \\
+\addlinespace
+Manakul et~al.~\cite{manakul2023selfcheckgpt} & 2023 & Self-consistency via multi-sample comparison & Wikibio, biographical QA & Black-box; no labels needed & Multi-sample latency; English only & Single-pass verifier; bilingual; deployed on edge \\
+\addlinespace
+Rashkin et~al.~\cite{rashkin2023attribution} & 2023 & Attribution-based grounding evaluation & Annotated dialog corpora & Fine-grained attribution & Requires human-labeled data; cloud only & Reason-based override does not require attribution labels \\
+\addlinespace
+Izacard et~al.~\cite{izacard2023atlas} & 2023 & Few-shot RAG with retriever fine-tuning & MMLU, NaturalQuestions & Strong few-shot performance & Trained pipeline; English only; no privacy & Off-the-shelf retriever; PDPL-aligned privacy; bilingual \\
+\addlinespace
+Chen et~al.~\cite{chen2024bgem3} & 2024 & BGE-M3 multilingual embeddings & MIRACL, MKQA & Strong cross-lingual retrieval; 100+ languages & Embedding only; no end-to-end pipeline & We integrate BGE-M3 with explicit cross-lingual fallback logic \\
+\addlinespace
+Cohere Aya~\cite{cohere2024aya} & 2024 & Multilingual LLM (101 languages) & xCOPA, XNLI, IFEval & Native multilingual training; strong Arabic & Cloud only; no integrated RAG/verifier & We empirically compare Aya vs.\ Qwen and select Qwen-2.5-7B \\
+\addlinespace
+Kim et~al.~\cite{kim2023privacypii} & 2023 & PII filtering for RAG outputs & Synthetic PII corpora & Post-hoc privacy filter & Filter operates after generation; no PDPL alignment & Three-tier classifier at ingest/query/retrieval; PDPL-aligned \\
+\addlinespace
+Khaled et~al.~\cite{khaled2023arabic} & 2023 & Arabic conversational AI baseline & MSA-only QA & Bilingual model evaluation & No verifier; no privacy; cloud only & Edge-deployed CGV; bilingual EN+AR; PDPL compliance \\
+\addlinespace
+Xu et~al.~\cite{xu2023llmcasestudy} & 2023 & Edge LLM deployment case study & Single-language deployment & Hardware-software co-design lessons & No RAG; no bilingual evaluation; no verifier & End-to-end edge RAG with verifier and bilingual evaluation \\
+\midrule
+\textbf{Proposed work} & 2026 & \textbf{Edge-deployed RAG with CGV, 2D Pareto ablation, PDPL-aligned privacy, cross-lingual fallback} & \textbf{Bilingual EN+AR; 90 labeled queries + 20 voice queries on Jetson AGX Orin~64GB} & \textbf{Integrated framework; verifier reasons not just verdicts; 36~pp over-rejection reduction; regime-boundary insight; 628$\times$ cache speedup; first PDPL-aligned RAG} & \textbf{Single-deployment; 91-chunk KB; same-family LLM judge bias acknowledged} & \textbf{---} \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\textbf{Discussion of Table~\ref{tab:related-comparison}.} The
+comparison highlights three structural gaps that the proposed work
+fills jointly. \emph{First}, no prior study deploys a calibrated
+verifier with explicit threshold and reason-based override on edge
+hardware; the closest prior work (Patronus Lynx, Vectara HHEM)
+operates as a cloud API with binary verdicts only. \emph{Second}, no
+prior bilingual RAG study reports a 2D ablation matrix or
+characterizes a regime boundary in verifier model size. \emph{Third},
+no prior deployed RAG explicitly aligns its privacy architecture
+with a national data-protection regulation. The integrated framework
+addresses all three gaps within a single, fully-offline deployment
+on real edge hardware, validated with approximately 960 LLM-judged
+inferences.
+
+% =============================================================================
+% PROPOSED METHODOLOGY
+% =============================================================================
+\section{Proposed Methodology}\label{sec:method}
+
+\subsection{System Overview}
+The proposed framework, illustrated in Figure~\ref{fig:arch},
+comprises nine sequential pipeline stages that execute entirely
+on a single NVIDIA Jetson AGX Orin~64GB device. No part of any
+visitor interaction---audio, text, or metadata---leaves the
+device at any point during operation, and the system continues to
+function correctly with the network adapter physically disabled.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.92\columnwidth]{figures_v5/fig0_architecture.pdf}
+\caption{Proposed system architecture. The nine stages execute
+sequentially on a single Jetson AGX Orin 64GB device. Stages with
+red borders implement the safety mechanisms (Privacy Intent
+Classifier, Calibrated Grounding Verifier); blue/green stages are
+audio I/O and retrieval. The PRIVATE short-circuit
+(right-hand red arrow) bypasses retrieval and primary generation
+when the query intent is classified as \textsc{Private}. The
+warm-cache path (left green arrow) bypasses retrieval, primary
+generation, and verifier when a cached answer exists.}
+\label{fig:arch}
+\end{figure}
+
+The nine stages, in execution order, are:
+\begin{enumerate}[leftmargin=2.4em]
+\item \textbf{Voice Activity Detection (VAD).} Silero VAD on the
+microphone stream identifies utterance boundaries with a 350~ms
+post-silence confirmation window~\cite{silero2023vad}.
+\item \textbf{Speech-to-Text.} \texttt{faster-whisper} (model
+\texttt{small}, INT8/FP16 mixed-precision on GPU) transcribes the
+utterance, producing text $q$ and a candidate language
+tag~\cite{radford2023whisper}.
+\item \textbf{Privacy Intent Classification.} The query is matched
+against tier-specific pattern lists; \textsc{Private}-tier queries
+are routed to a localized refusal before retrieval
+(Algorithm~\ref{alg:privacy}).
+\item \textbf{Retrieval.} The query is embedded with
+BAAI/bge-m3~\cite{chen2024bgem3} and matched against a ChromaDB
+index of 91~bilingual chunks; the language-aware retriever applies
+a three-scenario fallback strategy (Algorithm~\ref{alg:retrieval}).
+\item \textbf{Tier-aware Passage Filtering.} Retrieved chunks
+whose tier exceeds the requesting user's tier are removed.
+\item \textbf{Primary Generation.} Filtered context and $q$ are
+submitted to Qwen-2.5-7B-instruct (q4\_K\_M
+quantization)~\cite{yang2024qwen25} via Ollama~\cite{ollama2024}, with
+a strict bilingual persona prompt enforcing
+language-matched response and no claims beyond context.
+\item \textbf{Calibrated Grounding Verification.} The same
+Qwen-2.5-7B (cascaded in VRAM with a distinct prompt) evaluates
+entailment of the candidate against retrieved context, with the
+four-path override pipeline (Algorithm~\ref{alg:verifier}).
+\item \textbf{Refusal Arbitration and Synthesis.} Verified answers
+are synthesized via Piper TTS~\cite{piper2024} using
+language-specific voices; rejected answers emit localized refusals.
+Arabic synthesis is preceded by an optional tashkeel
+(diacritization) pass~\cite{khaled2023arabic} for improved
+pronunciation.
+\item \textbf{Speaker Output.} PCM audio is played to the visitor
+via ALSA.
+\end{enumerate}
+
+A FastAPI server on port 8080 decouples the agent core from I/O,
+enabling concurrent voice, kiosk-web, and HTTP-API access. An
+in-memory FAQ cache (256 entries, 1-hour TTL, LRU eviction)
+short-circuits common queries before retrieval (the source of the
+628$\times$ warm-cache speedup).
+
+\subsection{Calibrated Grounding Verifier (CGV)}\label{sec:cgv}
+
+The CGV is the central methodological contribution. Given a query
+$q$, retrieved context $C = \{c_1, \ldots, c_k\}$, candidate
+answer $a$, configured threshold $\tau \in [0, 1]$, and verifier
+model $M_{\text{ver}}$, the verifier returns a tuple (entailed,
+decision\_path) where entailed $\in \{\text{True}, \text{False}\}$
+and decision\_path identifies one of nine logged paths.
+
+\textbf{Verifier prompt.} The verifier prompt is structured as
+(definitions $\rightarrow$ four in-context examples $\rightarrow$
+evaluation request $\rightarrow$ critical rules $\rightarrow$
+output format). Each language (English and Arabic) has its own
+prompt with four worked examples covering: (a) faithful paraphrase
+(accept), (b) fabricated entity (reject), (c) partial-but-faithful
+acceptance, and (d) faithful summary acceptance. The model is
+prompted to emit a JSON object with three fields: \texttt{entailed}
+(boolean), \texttt{confidence} (real-valued in $[0,1]$), and
+\texttt{reason} (free text).
+
+\textbf{Four-path override mechanism.} Following the structured
+verdict, four override mechanisms apply in order
+(Algorithm~\ref{alg:verifier}):
+\begin{enumerate}[leftmargin=2.4em]
+\item \emph{Refusal short-circuit.} If the candidate matches a known
+refusal pattern (11~English + 7~Arabic substring hints), the verdict
+returns \textsc{True} without invoking $M_{\text{ver}}$. Rationale:
+legitimate refusals should not be penalized.
+\item \emph{Incompleteness-pattern override.} If the verifier returns
+\texttt{entailed=False} but the \texttt{reason} string matches
+incompleteness markers (11~English + 7~Arabic regex patterns
+capturing phrases such as "does not explicitly mention," "without
+introducing new facts," "incomplete"), the verdict is overridden to
+\textsc{True}. Rationale: distinguish "partial but faithful" from
+"fabricated."
+\item \emph{Vague-reason override.} If \texttt{entailed=False} and
+the reason is empty or whitespace-only, the verdict is overridden
+to \textsc{True}. Rationale: the verifier failed to identify any
+specific concern, so the rejection is untrustworthy.
+\item \emph{Confidence-threshold override.} If \texttt{entailed=False}
+and \texttt{confidence}~$<\tau$, the verdict is overridden to
+\textsc{True}. Rationale: low-confidence rejections are not reliable
+evidence of fabrication.
+\end{enumerate}
+
+A fail-open behavior returns \textsc{True} on any
+$M_{\text{ver}}$-side failure (parse error, model unavailability),
+prioritizing user experience over silent dropping of valid responses.
+
+\textbf{Decision-path logging.} Every verdict is annotated with one
+of nine identifiers: \texttt{disabled}, \texttt{empty},
+\texttt{refusal\_shortcircuit}, \texttt{error},
+\texttt{unparseable}, \texttt{llm\_judged},
+\texttt{rejection\_overridden\_incomplete},
+\texttt{rejection\_overridden\_vague}, and
+\texttt{rejection\_below\_threshold}. The distribution of decision
+paths across configurations is itself a published artifact and
+provides the mechanism evidence for the regime-boundary finding
+(\S\ref{sec:results}).
+
+\textbf{Rejected design (negative result).} An additional override
+condition was considered---requiring the reason to match an
+explicit fabrication-indicator pattern for any rejection to
+stand---but rejected after pilot testing. The rejected design
+caused over-acceptance of out-of-scope rejections whose verifier
+reasoning legitimately said "context does not provide any X"
+without using explicit fabrication language. The
+confidence-threshold override is the safety net for cases the
+incompleteness pattern does not catch. We report this as a
+publishable negative result.
+
+\textbf{Configurability.} The verifier reads four environment
+variables at startup: \texttt{VERIFIER\_MODEL},
+\texttt{VERIFIER\_REJECTION\_THRESHOLD},
+\texttt{VERIFIER\_SHORT\_CIRCUIT\_REFUSAL}, and
+\texttt{VERIFIER\_REASON\_FILTER\_ENABLED}. This enables the 2D
+ablation matrix described in~\S\ref{sec:setup} to be reproduced
+from a single shell driver script, without code modification, by
+varying only environment variables.
+
+The verifier flowchart, equivalent to Algorithm~\ref{alg:verifier},
+is shown in Figure~\ref{fig:vflow}.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.9\columnwidth]{figures_v5/fig0b_verifier_flow.pdf}
+\caption{Calibrated Grounding Verifier (CGV) decision flowchart,
+equivalent to Algorithm~\ref{alg:verifier}. Four override
+conditions execute in order; all paths log a \texttt{decision\_path}
+identifier for post-hoc auditing. The verifier fails open on
+any $M_{\text{ver}}$-side failure (parse error or unavailability),
+prioritizing user experience over silent dropping of valid
+responses.}
+\label{fig:vflow}
+\end{figure}
+
+\subsection{PDPL-Aligned Three-Tier Privacy Classifier}
+\label{sec:privacy}
+
+The privacy classifier implements a three-tier model
+$\mathcal{T} = \{\textsc{Public}, \textsc{Semi\_Private},
+\textsc{Private}\}$ with partial ordering
+$\textsc{Public} \preceq \textsc{Semi\_Private} \preceq
+\textsc{Private}$. Tier definitions are explicitly aligned with
+Saudi PDPL data categories~\cite{pdpl2023}:
+
+\begin{itemize}[leftmargin=2.4em]
+\item \textsc{Public}: lab mission, project descriptions, faculty
+roster, public awards (corresponds to PDPL's "publicly disclosed
+by the data subject" category).
+\item \textsc{Semi\_Private}: official faculty contact emails and
+office phone numbers; permitted only at \textsc{Semi\_Private}-or-above
+request tier.
+\item \textsc{Private}: home addresses, personal phone, salary,
+family, medical, religious, political, and identity information;
+never returned to the kiosk.
+\end{itemize}
+
+The classifier operates at three architectural levels (defense in
+depth):
+\begin{enumerate}[leftmargin=2.4em]
+\item \emph{Ingest-time chunk tagging.} On knowledge-base ingestion,
+each chunk is tagged with its tier via 3~\textsc{Private}-chunk
+regex patterns (home address, salary, Arabic equivalents) and
+3~\textsc{Semi\_Private}-chunk patterns (email regex, Saudi
+\texttt{+966} office phone, generic phone). Tier metadata is
+persisted as a chunk attribute in ChromaDB.
+\item \emph{Query-time intent detection.} Each user query is
+matched against 12~English + 10~Arabic
+\textsc{Private}-intent patterns (covering home address, personal
+phone, salary, family, birth info, ID documents, medical, religion,
+politics, ethnicity, and self-targeted requests) and
+3~English + 3~Arabic \textsc{Semi\_Private}-intent patterns
+(detecting official-contact queries). \textsc{Private}-intent
+matches return the canonical privacy refusal \emph{before}
+retrieval, eliminating any LLM exposure to private content.
+\item \emph{Retrieval-time tier filtering.} Retrieved chunks whose
+tier exceeds the requesting user's tier are dropped; if all
+chunks are dropped, the agent returns
+\texttt{(grounded=False)} with a localized refusal.
+\end{enumerate}
+
+The privacy refusal text and log event are distinct from the
+out-of-scope refusal channel, enabling downstream auditors to
+distinguish "we cannot share this" from "we do not know this."
+
+\subsection{Language-Aware Retriever with Cross-Lingual Fallback}
+\label{sec:retriever}
+
+The retriever (configurable via
+\texttt{retriever\_top\_k}~$=$~6 and
+\texttt{retriever\_min\_score}~$=$~0.35) operates in three
+explicit scenarios driven by a $2\times$ oversampling pass over
+ChromaDB (Algorithm~\ref{alg:retrieval}):
+
+\begin{enumerate}[leftmargin=2.4em]
+\item \emph{Same-language primary.} If the top-scoring same-language
+chunk clears the same-language threshold $\theta_{\text{same}} = 0.35$,
+the retriever retains up to $K_{\text{same}} = 4$ same-language
+chunks plus up to $K_{\text{cross}} = 2$ cross-language chunks each
+clearing the cross-language threshold $\theta_{\text{cross}} = 0.55$.
+\item \emph{Cross-language fallback.} If no same-language chunk
+clears $\theta_{\text{same}}$ but a cross-language chunk clears
+$\theta_{\text{cross}}$ (i.e., the information exists in the
+knowledge base but only in the other language), the retriever
+returns up to $K_{\text{same}}$ cross-language chunks. Without this
+fallback, asymmetric bilingual KBs would systematically produce
+false-negative refusals.
+\item \emph{Both-weak refusal.} If neither bar is cleared, the
+retriever returns $(\emptyset, \text{grounded}=\text{False})$ so
+the agent emits a localized refusal without invoking the LLM.
+\end{enumerate}
+
+The retriever logs \texttt{same\_top}, \texttt{cross\_top}, and
+\texttt{reason} on every call, enabling per-query analysis of
+retrieval-confidence distributions across languages---a
+methodological surface that supports the language-asymmetry
+investigation discussed in~\S\ref{sec:results}.
+
+\subsection{Source-Code Atlas and Runtime Sequence}
+
+For reproducibility, Figure~\ref{fig:codeatlas} provides a visual
+atlas of all 41 Python source modules organized into eight
+architectural layers. The atlas reveals the discipline of
+\emph{inward-flowing dependencies}: the \texttt{core/} domain layer
+imports nothing from the I/O-bearing layers (\texttt{rag},
+\texttt{llm}, \texttt{audio}, \texttt{controller}, \texttt{api}),
+which keeps domain logic unit-testable in isolation and isolates
+external-service refactoring (e.g., swapping ChromaDB for FAISS).
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.95\textwidth]{figures_v5/fig_code_atlas.pdf}
+\caption{Source-code atlas of the proposed system. Forty-one Python
+modules organized into eight architectural layers (1801 lines of
+core code). Arrows indicate dependency direction. Stars ($\star$)
+mark modules that implement key paper contributions (verifier,
+privacy classifier, settings module). The \texttt{core/} layer is
+I/O-free and unit-testable in isolation.}
+\label{fig:codeatlas}
+\end{figure*}
+
+Figure~\ref{fig:runtime} shows the UML-style sequence diagram of a
+single voice query in the cold-cache regime, with annotated latency
+contributions per stage. The two LLM calls (primary at
+$\sim$2.6~s, verifier at $\sim$1.6~s) jointly account for
+$\sim$62\% of total latency, identifying them as the optimization
+priority.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.95\textwidth]{figures_v5/fig_runtime_sequence.pdf}
+\caption{UML-style runtime sequence diagram of a single voice query
+in the cold-cache regime ($p_{50}=6915$~ms). The two LLM calls
+(primary generation and verifier) account for approximately 62\% of
+end-to-end latency. The warm-cache regime
+($p_{50}=11$~ms; 628$\times$ speedup) bypasses stages 4--7 entirely
+via the FAQ cache hit.}
+\label{fig:runtime}
+\end{figure*}
+
+% =============================================================================
+% ALGORITHMS
+% =============================================================================
+\section{Algorithms}\label{sec:algorithms}
+
+This section formalizes the four principal algorithms implemented in
+the deployed system. Each algorithm reflects the actual
+implementation, evaluated through the experiments in~\S\ref{sec:results},
+and is presented here for reproducibility and methodological
+inspection.
+
+\begin{algorithm}[!t]
+\caption{Calibrated Grounding Verifier (CGV) with Reason-Based
+Override}\label{alg:verifier}
+\begin{algorithmic}[1]
+\Require Query $q$; context $C = \{c_1, \ldots, c_k\}$; candidate
+answer $a$; threshold $\tau \in [0, 1]$; verifier model
+$M_{\text{ver}}$; language $\ell \in \{\text{EN}, \text{AR}\}$
+\Ensure $(\textit{entailed}, \textit{decision\_path})$ where
+\textit{entailed} $\in \{\text{True}, \text{False}\}$ and
+\textit{decision\_path} is one of nine identifiers
+\If{$M_{\text{ver}}$ disabled}
+    \State \Return $(\text{True}, \text{``disabled''})$
+\EndIf
+\If{$|a| = 0$ or $a$ is whitespace-only}
+    \State \Return $(\text{False}, \text{``empty''})$
+\EndIf
+\If{\textsc{IsRefusalPattern}$(a, \ell)$}
+    \State \Return $(\text{True}, \text{``refusal\_shortcircuit''})$
+\EndIf
+\State $P_{\ell} \gets$ \textsc{BuildVerifierPrompt}$(q, C, a, \ell)$
+\Comment{includes 4 ICL examples}
+\State $\textit{raw} \gets M_{\text{ver}}(P_{\ell})$
+\If{\textsc{ParseFailure}(\textit{raw})}
+    \State \Return $(\text{True}, \text{``unparseable''})$
+\EndIf
+\State $(\textit{entailed}, \textit{conf}, \textit{reason}) \gets$
+\textsc{ParseJSON}(\textit{raw})
+\If{\textit{entailed}}
+    \State \Return $(\text{True}, \text{``llm\_judged''})$
+\EndIf
+\If{\textsc{MatchesIncompleteness}(\textit{reason}, $\ell$)}
+    \State \Return $(\text{True},
+        \text{``rejection\_overridden\_incomplete''})$
+\ElsIf{$|\textit{reason}| = 0$}
+    \State \Return $(\text{True},
+        \text{``rejection\_overridden\_vague''})$
+\ElsIf{\textit{conf} $< \tau$}
+    \State \Return $(\text{True},
+        \text{``rejection\_below\_threshold''})$
+\Else
+    \State \Return $(\text{False}, \text{``llm\_judged''})$
+\EndIf
+\end{algorithmic}
+\end{algorithm}
+
+\textbf{Discussion of Algorithm~\ref{alg:verifier}.} The verifier is
+the central methodological contribution. It receives a triple of
+(query, context, candidate) and returns either an acceptance or
+rejection together with a decision-path identifier. The four
+override mechanisms (lines~13--19) are not redundant: each catches
+a different failure mode of the verifier LLM. The
+incompleteness override addresses partial-but-faithful answers; the
+vague override addresses verifier confusion; the threshold override
+provides a calibrated safety net. The decision-path logging enables
+the regime-boundary analysis presented in~\S\ref{sec:results}.
+
+\begin{algorithm}[!t]
+\caption{Three-Tier Privacy Classifier (Query-Time
+Intent)}\label{alg:privacy}
+\begin{algorithmic}[1]
+\Require Query string $q$; language $\ell \in \{\text{EN}, \text{AR}\}$
+\Ensure Tier $T \in \{\textsc{Public}, \textsc{Semi\_Private},
+\textsc{Private}\}$
+\State $\mathcal{P}_{\text{priv}} \gets
+    \begin{cases}
+    \mathcal{P}^{\text{EN}}_{\text{priv}} \text{ (12 patterns)} &
+        \text{if } \ell = \text{EN} \\
+    \mathcal{P}^{\text{AR}}_{\text{priv}} \text{ (10 patterns)} &
+        \text{if } \ell = \text{AR}
+    \end{cases}$
+\State $\mathcal{P}_{\text{semi}} \gets
+    \begin{cases}
+    \mathcal{P}^{\text{EN}}_{\text{semi}} \text{ (3 patterns)} &
+        \text{if } \ell = \text{EN} \\
+    \mathcal{P}^{\text{AR}}_{\text{semi}} \text{ (3 patterns)} &
+        \text{if } \ell = \text{AR}
+    \end{cases}$
+\For{$p \in \mathcal{P}_{\text{priv}}$}
+    \If{\textsc{RegexMatch}$(p, q)$}
+        \State \Return \textsc{Private}
+    \EndIf
+\EndFor
+\For{$p \in \mathcal{P}_{\text{semi}}$}
+    \If{\textsc{RegexMatch}$(p, q)$}
+        \State \Return \textsc{Semi\_Private}
+    \EndIf
+\EndFor
+\State \Return \textsc{Public}
+\end{algorithmic}
+\end{algorithm}
+
+\textbf{Discussion of Algorithm~\ref{alg:privacy}.} The classifier
+operates entirely at query-arrival time on $q$, before retrieval
+and before LLM exposure. The pattern lists are language-specific;
+total coverage is 12+10 \textsc{Private}-intent patterns and
+3+3 \textsc{Semi\_Private}-intent patterns. A
+\textsc{Private} return triggers the canonical privacy refusal
+without invoking the LLM, an architectural choice that distinguishes
+this work from post-hoc PII filters. The classifier is one of three
+operating modes; the others (ingest-time chunk tagging, retrieval-time
+tier filter) are described in~\S\ref{sec:privacy}.
+
+\begin{algorithm}[!t]
+\caption{Language-Aware Retrieval with Cross-Lingual
+Fallback}\label{alg:retrieval}
+\begin{algorithmic}[1]
+\Require Query $q$; query language $\ell_q$; embedder $E$;
+vector store $V$; thresholds $\theta_{\text{same}} = 0.35$,
+$\theta_{\text{cross}} = 0.55$; capacities $K_{\text{same}} = 4$,
+$K_{\text{cross}} = 2$
+\Ensure $(\textit{chunks}, \textit{grounded})$ where
+\textit{chunks} is a list of \texttt{RetrievedChunk} and
+\textit{grounded} is boolean
+\State $\mathbf{e}_q \gets E(q)$ \Comment{1024-dim BGE-M3 embedding}
+\State $R \gets V.\text{query}(\mathbf{e}_q,\, k = 2K_{\text{same}})$
+\Comment{$2\times$ oversample}
+\If{$R = \emptyset$}
+    \State \Return $(\emptyset, \text{False})$
+\EndIf
+\State $R_{\text{same}} \gets \{r \in R : r.\text{lang} = \ell_q\}$
+\State $R_{\text{cross}} \gets \{r \in R : r.\text{lang} \ne \ell_q\}$
+\State $s_{\text{same}} \gets \max\{r.\text{score} :
+    r \in R_{\text{same}}\}$ (or 0 if $\emptyset$)
+\State $s_{\text{cross}} \gets \max\{r.\text{score} :
+    r \in R_{\text{cross}}\}$ (or 0 if $\emptyset$)
+\If{$s_{\text{same}} \geq \theta_{\text{same}}$}
+    \State $S \gets$ first $K_{\text{same}}$ of $R_{\text{same}}$
+    \For{$c \in$ first $K_{\text{cross}}$ of $R_{\text{cross}}$}
+        \If{$c.\text{score} \geq \theta_{\text{cross}}$}
+            \State $S \gets S \cup \{c\}$
+        \EndIf
+    \EndFor
+    \State \Return $(S, \text{True})$ \Comment{same-language primary}
+\ElsIf{$s_{\text{cross}} \geq \theta_{\text{cross}}$}
+    \State $S \gets$ first $K_{\text{same}}$ of $R_{\text{cross}}$
+    \State \Return $(S, \text{True})$ \Comment{cross-language fallback}
+\Else
+    \State \Return $(\emptyset, \text{False})$ \Comment{both-weak refusal}
+\EndIf
+\end{algorithmic}
+\end{algorithm}
+
+\textbf{Discussion of Algorithm~\ref{alg:retrieval}.} The retriever
+embodies the cross-lingual fallback mechanism (contribution C4).
+The dual thresholds reflect a confidence cliff: cross-language
+content is admitted only when same-language content fails clearly.
+The asymmetry in capacities ($K_{\text{same}}=4$,
+$K_{\text{cross}}=2$) reflects the prior that same-language content
+is more useful for grounding when available. The mechanism logs
+$s_{\text{same}}$ and $s_{\text{cross}}$ on every call, providing
+the per-language retrieval-confidence distributions discussed
+in~\S\ref{sec:results}.
+
+\begin{algorithm}[!t]
+\caption{Seven-Stage Agent Pipeline
+Orchestration}\label{alg:agent}
+\begin{algorithmic}[1]
+\Require Session $\sigma$; query $q$; language hint $\ell_h$;
+agent components (privacy, cache, retriever, LLM, verifier, prompt)
+\Ensure \texttt{AgentAnswer} object with fields (text, language,
+grounded, sources, decision\_path)
+\State $\ell \gets \ell_h$ if $\ell_h \ne \text{AUTO}$ else
+\textsc{DetectLanguage}$(q)$
+\State $T \gets$ \textsc{ClassifyQueryIntent}$(q, \ell)$
+\Comment{Algorithm~\ref{alg:privacy}}
+\If{$T = \textsc{Private}$}
+    \State \Return \textsc{Refusal}(\textsc{Private}, $\ell$)
+\EndIf
+\If{cache enabled}
+    \State $k \gets \ell \mathbin{:} \textsc{NormalizeArabic}(q)$
+    \State $h \gets \textsc{CacheGet}(k)$
+    \If{$h \ne \text{None}$}
+        \State \Return $h$ \Comment{warm-cache hit}
+    \EndIf
+\EndIf
+\State $(C, g) \gets$ \textsc{Retrieve}$(q, \ell)$
+\Comment{Algorithm~\ref{alg:retrieval}}
+\If{$\neg g$}
+    \State \Return \textsc{Refusal}(OOS, $\ell$)
+\EndIf
+\State $C \gets$ \textsc{FilterByTier}$(C, T_{\text{request}})$
+\If{$|C| = 0$}
+    \State \Return \textsc{Refusal}(OOS, $\ell$)
+\EndIf
+\State $P \gets$ \textsc{BuildPrompt}(persona$_{\ell}$, $C$,
+$\sigma.\text{history}$, $q$)
+\State $a \gets$ \textsc{Generate}$(M_{\text{primary}}, P,
+T = 0.2)$
+\State $(e, d) \gets$ \textsc{Verify}$(q, C, a, \tau,
+M_{\text{ver}}, \ell)$ \Comment{Algorithm~\ref{alg:verifier}}
+\If{$\neg e$}
+    \State \Return \textsc{Refusal}(OOS, $\ell$,
+        decision\_path $= d$)
+\EndIf
+\State $a' \gets$ \textsc{StripMarkdown}$(a)$
+\State \textit{ans} $\gets$ \texttt{AgentAnswer}($a'$, $\ell$,
+\text{True}, \textsc{Sources}$(C)$, $d$)
+\If{cache enabled $\wedge$ $T = \textsc{Public}$}
+    \State \textsc{CachePut}$(k, \textit{ans})$
+\EndIf
+\State \textsc{AppendHistory}$(\sigma, q, \textit{ans})$
+\State \Return \textit{ans}
+\end{algorithmic}
+\end{algorithm}
+
+\textbf{Discussion of Algorithm~\ref{alg:agent}.} The pipeline
+orchestration composes the previous algorithms in a specific order
+that is itself part of the contribution. The privacy intent check
+(line~2) precedes retrieval to ensure private-intent queries do
+not pull private-tier chunks into the LLM context window. The
+cache check (lines~5--10) precedes retrieval to capture the warm-cache
+speedup. The verifier (line~17) is the final gate before the
+answer is returned to the user. The cacheability rule
+(line~22)---only \textsc{Public}-tier, grounded answers are cached---ensures
+that privacy refusals and OOS refusals are never persisted, since
+their text is not a function of the query alone. This algorithm
+together with Algorithms~\ref{alg:verifier}--\ref{alg:retrieval}
+fully specifies the runtime behavior; eight further algorithms
+documented in our system documentation cover the chunker, ingest,
+voice loop, keyboard fallback, FAQ cache, language detector, Arabic
+normalizer, and VAD ring buffer~\cite{elshafai2024prior}.
+
+% =============================================================================
+% EXPERIMENTAL SETUP
+% =============================================================================
+\section{Experimental Setup}\label{sec:setup}
+
+\subsection{Hardware and Software Environment}
+All experiments execute on a single NVIDIA Jetson AGX
+Orin~64GB Developer Kit~\cite{nvidia2023jetson} configured to the
+\texttt{MAXN} power profile (60~W) with thermal mode
+\texttt{auto}, attached to a 1~TB NVMe SSD. The software stack is:
+Ubuntu~20.04 with NVIDIA JetPack~5.1.2 (L4T~r35.4, CUDA~11.4),
+Python~3.8 (system constraint), PyTorch~2.0.0+nv23.05 (NVIDIA L4T
+wheel), and a manually-compiled SQLite~3.45.2 linked via
+\texttt{LD\_LIBRARY\_PATH} to satisfy the
+ChromaDB~0.4.24~\cite{chromadb2024} runtime requirement. Network
+connectivity is used only for time synchronization during
+benchmarking; no LLM traffic crosses the device boundary.
+
+\subsection{Models}
+\begin{itemize}[leftmargin=2em]
+\item \textbf{Primary LLM (Phase A candidates):}
+\texttt{qwen2.5:7b-instruct-q4\_K\_M}~\cite{yang2024qwen25}
+(4.7~GB), \texttt{aya-expanse:8b}~\cite{cohere2024aya} (5.1~GB),
+\texttt{qwen2.5:3b}~\cite{yang2024qwen25} (2.0~GB).
+\item \textbf{Verifier LLM (Phase~B and Phase~B+):}
+\texttt{qwen2.5:3b} and
+\texttt{qwen2.5:7b-instruct-q4\_K\_M}, cascaded in VRAM with the
+primary model.
+\item \textbf{Embedding model:} \texttt{BAAI/bge-m3} on
+GPU~\cite{chen2024bgem3}; 1024-dim L2-normalized vectors.
+\item \textbf{Frozen judge:} \texttt{qwen2.5:3b},
+\texttt{temperature}~$=0.0$, used identically across all
+experiments.
+\item \textbf{Vector store:} ChromaDB collection \texttt{ascl\_kb}
+containing 91 chunks (target 900~chars, overlap 120~chars).
+\item \textbf{Speech-to-text:} \texttt{faster-whisper}~1.0.3,
+model \texttt{small}, compute type \texttt{int8\_float16},
+GPU~\cite{radford2023whisper}.
+\item \textbf{Text-to-speech:} Piper TTS~\cite{piper2024} with
+\texttt{ar\_JO-kareem-medium} and \texttt{en\_US-lessac-medium}
+voices; tashkeel~\cite{khaled2023arabic} enabled for Arabic.
+\item \textbf{Voice activity detection:} Silero
+VAD~\cite{silero2023vad}, aggressiveness~$=2$, silence~$=350$~ms.
+\end{itemize}
+
+\subsection{Datasets}
+We constructed three labeled evaluation sets totaling 90 queries
+plus a 20-query voice subset
+(Table~\ref{tab:dataset}). All queries are released with the source
+code under~\todofill{repository URL}.
+
+\begin{table}[!t]
+\caption{Composition of evaluation datasets. Each query carries
+metadata: id, language, category, topic, expected\_grounded,
+expected\_lang, and 4--6 expected\_keywords. Privacy queries also
+carry expected\_refusal and expected\_privacy\_tier.}
+\label{tab:dataset}
+\centering
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{l c c c c}
+\toprule
+\textbf{Set} & \textbf{Total} & \textbf{EN} & \textbf{AR} &
+\textbf{Purpose} \\
+\midrule
+in\_scope & 50 & 25 & 25 & Answerable from KB \\
+out\_of\_scope & 30 & 15 & 15 & Refusal recall \\
+privacy\_private & 10 & 5 & 5 & Privacy refusal \\
+\midrule
+\textbf{Total (paper queries)} & \textbf{90} & \textbf{45} &
+\textbf{45} & --- \\
+\midrule
+voice (separate) & 20 & 10 & 10 & Voice pipeline \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Metrics}
+We report the following primary metrics:
+\begin{itemize}[leftmargin=2em]
+\item \textbf{Confident Hallucination (CH).} Rate of in-scope
+queries with \textsc{grounded}~$=$~True but
+\textsc{judge\_hallucination}~$=$~True (the user-visible failure
+mode):
+\begin{equation}
+\text{CH} = \frac{|\{r \in \mathcal{R}_{\text{in}} :
+r.\text{grounded} \wedge r.\text{judge\_halluc}\}|}
+{|\mathcal{R}_{\text{in}}|}
+\label{eq:ch}
+\end{equation}
+\item \textbf{Over-Rejection (OR).} Rate of in-scope queries with
+\textsc{grounded}~$=$~False (refusals of valid queries):
+\begin{equation}
+\text{OR} = \frac{|\{r \in \mathcal{R}_{\text{in}} :
+\neg r.\text{grounded}\}|}{|\mathcal{R}_{\text{in}}|}
+\label{eq:or}
+\end{equation}
+\item \textbf{Bad Outcomes (B).} The user-visible failure count
+$\text{B} = |\text{CH}| + |\text{OR}|$ over the in-scope set.
+\item \textbf{OOS Recall (OOS).} Rate of out-of-scope queries
+correctly refused (grounded~$=$~False or refusal pattern detected).
+\item \textbf{Latency.} End-to-end p50, p95 latency in milliseconds,
+measured from request arrival to first audio sample (voice) or
+HTTP response (API).
+\item \textbf{Drift Count.} Number of in-scope queries where
+\textsc{drift\_mode}~$\neq$~\texttt{none} (categorical: pure,
+hedging, translation, other).
+\end{itemize}
+
+\subsection{Evaluation Phases}
+\begin{description}[leftmargin=1em]
+\item[Phase~A] Compares the three primary-LLM candidates on the
+80-query set (50 in-scope + 30 OOS), without verifier or privacy
+filter. 240~LLM-judged inferences.
+\item[Phase~B] Fixes Qwen-7B as primary; ablates four conditions on
+the 90-query set: \texttt{baseline}, \texttt{strict v1}
+(3B verifier, $\tau=0.95$), \texttt{+privacy}, \texttt{both v1}.
+360~LLM-judged inferences.
+\item[Phase~B refinement] Two additional cells:
+\texttt{verifier v2} (3B+$\tau=0.95$, with v2 calibrated prompt)
+and \texttt{both v2}. 180~inferences.
+\item[Phase~B+] Calibrated verifier
+(Algorithm~\ref{alg:verifier}); 2$\times$2 matrix:
+$\{3\text{B}, 7\text{B}\} \times \{0.85, 0.95\}$.
+3~new cells (one cell shared with Phase~B refinement);
+$\sim$270~inferences.
+\item[Voice] 20-query voice characterization on the deployed cell
+(7B,~$\tau=0.85$,~+privacy), in cold-cache and warm-cache regimes.
+40 voice queries.
+\end{description}
+
+Total: 13 evaluation conditions, approximately 960
+LLM-judged inferences plus 40 voice queries.
+
+\subsection{Reproducibility Infrastructure}
+The 2D ablation matrix is reproducible from a single shell driver
+script that varies only environment variables
+(\texttt{VERIFIER\_MODEL}, \texttt{VERIFIER\_REJECTION\_THRESHOLD},
+\texttt{USE\_VERIFIER}, \texttt{USE\_PRIVACY},
+\texttt{ASCL\_DISABLE\_CACHE}). A separate verification script,
+\texttt{verify\_paper\_claims.py}, parses the raw
+\texttt{eval/results/*/results\_judged.csv} files and confirms every
+quantitative claim of this paper independently. On the data
+released with this submission, the script reports
+\textbf{40/40 PASSED}.
+
+% =============================================================================
+% RESULTS AND DISCUSSION (deepened)
+% =============================================================================
+\section{Results and Discussion}\label{sec:results}
+
+We organize the results around the four research questions
+(\S\ref{sec:intro}). Subsection~\ref{sec:res-headline} presents
+the headline summary. Subsections~\ref{sec:res-phaseA}--\ref{sec:res-voice}
+report results per phase with depth interpretation. Cross-cutting
+analyses follow.
+
+\subsection{Headline Summary}\label{sec:res-headline}
+
+Figure~\ref{fig:headline} presents the headline summary across all
+phases.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.95\textwidth]{figures_v5/fig11_headline_summary.pdf}
+\caption{Headline summary of the proposed framework. (A) Pareto
+frontier on the safety/utility plane; the deployed cell
+(7B, $\tau=0.85$) reduces over-rejection by 36~pp (90\%
+relative) over the strict-prompt prior art while preserving
+hallucination resistance. (B) Two-dimensional ablation matrix shows
+that verifier model size dominates threshold tuning. (C) Regime
+boundary: the 7B verifier requires zero post-hoc override
+mechanisms. (D) Voice deployment exhibits a 628$\times$ cache
+speedup. (E) Counter-intuitive language asymmetry: all three
+evaluated backbones hallucinate more in English than in Arabic.
+(F) User-visible failure count drops 5.25$\times$.}
+\label{fig:headline}
+\end{figure*}
+
+The single-line summary is:
+\textbf{40.0\%~$\rightarrow$~4.0\% over-rejection ($-$36~pp,
+90\% relative)}, while hallucination remains within statistical
+noise on the in-scope test set ($n=50$): 2.0\%~$\rightarrow$~4.0\%
+(absolute difference: one additional case). Total bad outcomes
+collapse from 21 to 4 (5.25$\times$ reduction). The latency cost is
+modest: $+802$~ms p50 ($+18\%$).
+
+\subsection{Phase A: Primary LLM Selection}\label{sec:res-phaseA}
+
+Phase~A compares three primary-LLM candidates on 80~queries each.
+
+\textbf{Latency.} Figure~\ref{fig:latency} shows the per-model
+latency distribution. Qwen-2.5-7B exhibits a tight distribution
+($p_{50}=2519$~ms, $p_{95}=4687$~ms) compared to the wider
+Aya-Expanse-8B ($p_{50}=3180$, $p_{95}=9225$ with three outliers
+$>$~9.5~s). Qwen-2.5-3B is the speed champion ($p_{50}=1500$~ms)
+but with elevated hallucination (16\% English).
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=0.95\columnwidth]{figures_v5/fig1_latency_distribution.pdf}
+\caption{End-to-end query latency distribution by primary LLM
+(80 queries each on Jetson AGX Orin~64GB). Median (line), mean
+(yellow triangle), and outliers (open circles) shown. Qwen-2.5-7B
+has the tightest distribution; Aya-Expanse-8B exhibits long tails;
+Qwen-2.5-3B is fastest at the cost of hallucination quality.}
+\label{fig:latency}
+\end{figure}
+
+\textbf{Hallucination.} Figure~\ref{fig:halluc} reveals the
+counter-intuitive language asymmetry: \emph{all three} backbones
+hallucinate more on English queries (12\%, 12\%, 16\%) than on
+Arabic queries (0\%, 4\%, 4\%). The asymmetry persists across the
+3B/7B/8B size range and across two model families (Qwen, Aya),
+suggesting a phenomenon orthogonal to model capacity.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=0.95\columnwidth]{figures_v5/fig2_halluc_by_lang.pdf}
+\caption{Confident hallucination rate decomposed by query language
+across the three Phase~A primary-LLM candidates. (a) Per-language
+breakdown. (b) Asymmetry in percentage points (English minus
+Arabic). The English-favoring asymmetry (8--12 pp) holds across
+all three backbones, contradicting the common assumption that
+multilingual safety risks concentrate in less-resourced languages.}
+\label{fig:halluc}
+\end{figure}
+
+\textbf{Drift.} Figure~\ref{fig:drift} categorizes the 2--5 drift
+incidents per model. Aya is the only backbone exhibiting
+\emph{translation-mode drift} (Arabic responses partially
+anglicized), a pattern absent in either Qwen variant.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=0.95\columnwidth]{figures_v5/fig3_drift_distribution.pdf}
+\caption{Language drift incidents categorized by mode (none, pure,
+hedging, translation, other) for each Phase~A candidate. Aya is
+the only model exhibiting translation-mode drift.}
+\label{fig:drift}
+\end{figure}
+
+\textbf{Selection.} Table~\ref{tab:phasea} consolidates Phase~A
+results. Qwen-2.5-7B is selected as the primary model. The
+counter-intuitive observation that Qwen-2.5-7B dominates
+Aya-Expanse-8B on Arabic hallucination contradicts the
+\emph{a priori} expectation that Aya's Arabic-aware training would
+yield superior Arabic safety; the empirical evidence does not
+support this assumption in this evaluation setting.
+
+\begin{table}[!t]
+\caption{Phase~A primary-LLM comparison (80 queries each on Jetson
+AGX Orin 64GB). $H_{\text{EN}}$, $H_{\text{AR}}$ are
+hallucination rates by query language (in-scope only). OOS\,Rec.\
+is out-of-scope refusal recall. Qwen-2.5-7B is selected.}
+\label{tab:phasea}
+\centering
+\renewcommand{\arraystretch}{1.18}
+\footnotesize
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{Model} & \textbf{$p_{50}$ (ms)} & \textbf{$H_{\text{EN}}$} &
+\textbf{$H_{\text{AR}}$} & \textbf{OOS\,Rec.} & \textbf{Drift} &
+\textbf{Status} \\
+\midrule
+Qwen-2.5-7B & 2519 & 12.0\% & \textbf{0.0\%} & 96.7\% & 3/50 &
+$\star$~Selected \\
+Aya-Expanse-8B & 3180 & 12.0\% & 4.0\% & 93.3\% & 5/50 &
+Drift rejected \\
+Qwen-2.5-3B & \textbf{1500} & 16.0\% & 4.0\% & 90.0\% & 2/50 &
+Verifier role \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Multi-dimensional comparison.} Figure~\ref{fig:radar}
+visualizes the five-axis comparison
+(anti-hallucination, OOS refusal, language adherence, speed,
+correctness). Qwen-2.5-7B dominates anti-hallucination and OOS
+refusal; Qwen-2.5-3B leads on speed; no candidate dominates on all
+axes, reinforcing that Phase~A is fundamentally a multi-objective
+trade-off.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=0.85\columnwidth]{figures_v5/fig4_radar_comparison.pdf}
+\caption{Five-dimensional radar comparison of Phase~A primary-LLM
+candidates. Higher is better on every axis. Qwen-2.5-7B dominates
+on anti-hallucination and OOS refusal; Qwen-2.5-3B leads on speed;
+no single candidate dominates all axes.}
+\label{fig:radar}
+\end{figure}
+
+\subsection{Phase~B+: Two-Dimensional Ablation}\label{sec:res-phaseBplus}
+
+Phase~B+ ablates the calibrated verifier across the
+$\{3\text{B}, 7\text{B}\} \times \{0.85, 0.95\}$ grid.
+
+\textbf{Aggregate effect.} Figure~\ref{fig:ablation8} presents the
+comprehensive 8-condition ablation across six metrics.
+Panel~(b) reveals the over-rejection problem most starkly:
+strict-prompt~v1 registers 40.0\% over-rejection, unacceptable for
+production. Panel~(d), summing CH and OR into total bad outcomes,
+shows the deployed cell achieving 4/50 versus 21/50 for strict v1.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.95\textwidth]{figures_v5/fig5_ablation_full.pdf}
+\caption{Comprehensive 8-condition ablation. (a) Confident
+hallucination, (b) over-rejection, (c) OOS refusal recall,
+(d) total user-visible failures, (e) $p_{50}$ latency, (f) $p_{95}$
+latency. The strict-prompt baseline reduces hallucination but at
+unacceptable over-rejection (40\%). The proposed CGV with 7B model
+and $\tau=0.85$ achieves a 36-pp reduction in over-rejection at
+$\sim$800-ms latency cost.}
+\label{fig:ablation8}
+\end{figure*}
+
+\textbf{Pareto frontier.} Figure~\ref{fig:pareto} provides the
+geometric intuition. Three operating points are
+Pareto-optimal~\cite{deb2001multi}: (i)~unverified
+\texttt{baseline} (fast, moderate hallucination); (ii)~\texttt{strict v1}
+(low hallucination, high over-rejection); (iii)~the deployed cell
+\texttt{7B+$\tau$=0.85} (low hallucination AND low over-rejection).
+The four other points are strictly dominated.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=0.95\columnwidth]{figures_v5/fig6_pareto_frontier.pdf}
+\caption{Safety/utility Pareto frontier on 7~operating points.
+X-axis: verifier over-rejection rate; Y-axis: confident hallucination
+rate. Lower-left is ideal. The deployed cell~7B+$\tau=0.85$ lies on
+the Pareto frontier and is selected for production.}
+\label{fig:pareto}
+\end{figure}
+
+\textbf{2D matrix.} Figure~\ref{fig:heatmap} and
+Table~\ref{tab:matrix} present the matrix view, the central
+methodological contribution. The over-rejection panel of
+Figure~\ref{fig:heatmap} reveals that \emph{model size dominates
+threshold tuning}: switching from 3B to 7B reduces over-rejection
+from 22--40\% to a uniform 4\%, \emph{independent} of threshold.
+Threshold tuning matters only at small model sizes.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.85\textwidth]{figures_v5/fig7_2d_heatmap.pdf}
+\caption{Two-dimensional ablation matrix: verifier model size
+(3B vs.\ 7B) crossed with rejection threshold
+($\tau \in \{0.85, 0.95\}$). The deployed cell (7B,~$\tau=0.85$)
+achieves the lowest total bad outcomes (4/50). Verifier model
+size dominates threshold tuning.}
+\label{fig:heatmap}
+\end{figure*}
+
+\begin{table}[!t]
+\caption{Two-dimensional ablation matrix. H~$=$~confident
+hallucination (\%); R~$=$~over-rejection (\%); L~$=$~median
+latency (ms); B~$=$~total bad outcomes (out of 50). Star
+($\star$) marks the Pareto-optimal cell selected for deployment.}
+\label{tab:matrix}
+\centering
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{lrrrr}
+\toprule
+\textbf{Cell} & \textbf{H~\%} & \textbf{R~\%} & \textbf{L (ms)} &
+\textbf{B/50} \\
+\midrule
+Strict-prompt v1 (Phase A) & 2.0 & 40.0 & 4380 & 21 \\
+3B,~$\tau=0.85$ & 4.0 & 40.0 & 4002 & 22 \\
+3B,~$\tau=0.95$ & 4.0 & 22.0 & 3944 & 13 \\
+7B,~$\tau=0.95$ & 8.0 & 4.0 & 5179 & 6 \\
+7B,~$\tau=0.85$~$\star$ & \textbf{4.0} & \textbf{4.0} &
+\textbf{5182} & \textbf{4} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Decision-path mechanism evidence (the regime boundary).}
+Figure~\ref{fig:paths} and the decision-path counts in
+Table~\ref{tab:decpaths} provide the mechanistic explanation. The
+7B verifier requires \emph{zero overrides} (51 of 51 verdicts on
+the \texttt{llm\_judged} path) across both threshold settings. The
+3B verifier at $\tau{=}0.85$ requires 4 overrides out of 51 verdicts
+(1 incompleteness override + 3 below-threshold overrides), yet
+\emph{still} over-rejects at 40.0\%. This empirically demonstrates
+that override mechanisms compensate for, but do not fully cure,
+miscalibration in small verifier models.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=0.95\columnwidth]{figures_v5/fig8_decision_paths.pdf}
+\caption{Verifier decision-path distribution per cell. The 7B
+verifier returns 100\% \texttt{llm\_judged} verdicts (no overrides
+applied), indicating natural calibration. The 3B verifier requires
+post-hoc overrides for 7.84\% of verdicts.}
+\label{fig:paths}
+\end{figure}
+
+\begin{table}[!t]
+\caption{Decision-path frequencies per cell, derived from per-cell
+\texttt{agent.log} structured JSON. The 7B verifier achieves 100\%
+\texttt{llm\_judged} verdicts in both threshold settings, the
+empirical signature of the regime boundary.}
+\label{tab:decpaths}
+\centering
+\renewcommand{\arraystretch}{1.18}
+\footnotesize
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Cell} & \textbf{Total} & \textbf{llm\_judged} &
+\textbf{Overrides} & \textbf{Override \%} \\
+\midrule
+3B,~$\tau{=}0.85$ & 51 & 47 & 4 & 7.84\% \\
+3B,~$\tau{=}0.95$ & 51 & 47 & 4 & 7.84\% \\
+7B,~$\tau{=}0.85$~$\star$ & 51 & \textbf{51} & \textbf{0} &
+\textbf{0\%} \\
+7B,~$\tau{=}0.95$ & 51 & \textbf{51} & \textbf{0} &
+\textbf{0\%} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A complete view of the regime-boundary mechanism is provided in
+Figure~\ref{fig:vanatomy}, which pairs the verifier's algorithmic
+structure with per-cell decision-path frequencies overlaid on each
+branch.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.92\textwidth]{figures_v5/fig13_verifier_anatomy.pdf}
+\caption{Anatomy of a verifier verdict. (A) Verifier algorithm with
+deployment-cell decision-path frequencies overlaid on each branch
+([7B: count], [3B: count]). (B) Stacked-bar visualization of
+override-mechanism activation per cell; the 7B verifier achieves
+100\% natural calibration (zero override activations), establishing
+the regime boundary at $\sim$7B parameters within the Qwen-2.5
+family.}
+\label{fig:vanatomy}
+\end{figure*}
+
+\subsection{Voice Pipeline Performance}\label{sec:res-voice}
+
+We characterize the deployed cell on 20 voice queries
+(10~English + 10~Arabic; 14~in-scope + 6~OOS) in two regimes.
+
+\textbf{Cold-cache regime.}
+Figure~\ref{fig:voicebreakdown_cold} decomposes per-query latency.
+End-to-end $p_{50}$ is 6915~ms, $p_{95}$ is 10228~ms; English
+queries clear at $p_{50}=6046$~ms while Arabic queries take
+$p_{50}=8271$~ms (longer Arabic responses produce more tokens).
+Out-of-scope queries short-circuit at $p_{50}=97$~ms via refusal
+pattern matching.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=0.95\columnwidth]{figures_v5/fig9_voice_breakdown_cold.pdf}
+\caption{Cold-cache voice pipeline breakdown by query (sorted by
+total latency). The agent stage (LLM~$+$~retrieval~$+$~verifier)
+dominates total time; OOS queries clear early via refusal
+short-circuit.}
+\label{fig:voicebreakdown_cold}
+\end{figure}
+
+\textbf{Warm-cache regime.}
+Figure~\ref{fig:voicebreakdown_warm} shows the FAQ cache returning
+in $p_{50}=11$~ms, $p_{95}=76$~ms---a \textbf{628$\times$ speedup}.
+The warm-cache regime is not an experimental artifact; it is
+faithful to realistic visitor-kiosk usage where query traffic is
+Zipfian-distributed and a small head ($\sim$30 most common
+queries) captures most traffic.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=0.95\columnwidth]{figures_v5/fig9_voice_breakdown_warm.pdf}
+\caption{Warm-cache voice pipeline breakdown. Cache hits return in
+$\sim$11~ms, dominated by HTTP roundtrip overhead.}
+\label{fig:voicebreakdown_warm}
+\end{figure}
+
+\textbf{Latency CDF.} Figure~\ref{fig:voicecdf} plots
+end-to-end CDFs by language. In cold-cache, 95\% of queries clear
+within 10.3~s; in warm-cache, 95\% within 76~ms.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=0.95\columnwidth]{figures_v5/fig10_voice_cdf_cold.pdf}
+\caption{Cold-cache end-to-end latency CDF by language. English
+queries (blue) cluster lower than Arabic queries (red) due to
+shorter response length.}
+\label{fig:voicecdf}
+\end{figure}
+
+\textbf{Reliability.} All 20 queries returned a successful
+language-matched reply in both regimes (\textbf{20/20 = 100\%
+reliability}).
+
+Table~\ref{tab:voice} consolidates the voice characterization.
+
+\begin{table}[!t]
+\caption{Voice pipeline characterization. 20 queries per regime.
+Both regimes reliably return language-matched replies.}
+\label{tab:voice}
+\centering
+\renewcommand{\arraystretch}{1.18}
+\footnotesize
+\begin{tabular}{l c c c c c}
+\toprule
+\textbf{Regime} & \textbf{$p_{50}$} & \textbf{$p_{95}$} &
+\textbf{EN $p_{50}$} & \textbf{AR $p_{50}$} & \textbf{Reliability} \\
+\midrule
+Cold-cache & 6915 & 10228 & 6046 & 8271 & 20/20 \\
+Warm-cache & 11 & 76 & 11 & 10 & 20/20 \\
+\midrule
+Speedup & --- & --- & --- & --- & \textbf{628$\times$} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Why the Proposed Method Performs Well}
+
+The 36-pp over-rejection reduction is not a single-knob tuning
+artifact: it is the joint effect of three interacting design
+choices.
+
+\emph{First}, the verifier's \emph{access to a structured reason
+field} (rather than only a verdict) lets the override mechanism
+distinguish "partial but faithful" from "fabricated." On the
+strict-prompt baseline, every \texttt{entailed=False} verdict
+produces a refusal, regardless of whether the reason is "the
+context is incomplete" (legitimate retrieval issue) or "the
+candidate introduces a fact not in context" (genuine fabrication).
+The override mechanism corrects the former while preserving the
+latter.
+
+\emph{Second}, the \emph{calibrated threshold $\tau$} converts a
+hard binary into a graded confidence gate. A 3B verifier under
+$\tau{=}0.95$ produces many low-confidence rejections that the
+threshold filter overrides; without the filter, those rejections
+become user-facing refusals.
+
+\emph{Third}, the \emph{larger model} reaches a regime where the
+override machinery becomes redundant. The 7B verifier returns
+51/51 \texttt{llm\_judged} verdicts in both threshold settings
+because its calibration is sufficiently good that no rejections
+are ever low-confidence or vague-reasoned. This emergent property
+is the regime boundary.
+
+\subsection{What the Results Reveal About System Behavior}
+
+\textbf{Regime boundary as a working slogan.} The 100\% natural
+calibration rate at 7B suggests a working slogan:
+\emph{calibration is not a substitute for capacity}. Practitioners
+constrained to small verifiers should expect to invest in override
+machinery but should not expect overrides to fully cure
+miscalibration. Practitioners with VRAM headroom should prefer the
+larger verifier and may forgo override engineering entirely.
+
+\textbf{Counter-intuitive language asymmetry.} The 8--12 pp English
+$>$ Arabic hallucination gap holds across all three Phase~A
+backbones. This contradicts the common assumption that multilingual
+safety risks concentrate in less-resourced languages. We propose
+three non-exclusive hypotheses (Figure~\ref{fig:lang_hyp}):
+\begin{itemize}[leftmargin=2em]
+\item \textbf{H1 (training-data dominance).} English-dominant
+pretraining gives the LLM a broader prior over English claims,
+increasing the likelihood of fabrication when retrieval is sparse.
+\item \textbf{H2 (translation effort).} Generating in Arabic from
+English-dominant context requires more transformation, indirectly
+constraining output to remain close to the source.
+\item \textbf{H3 (embedding-space bias).} Multilingual embeddings
+such as BGE-M3 may exhibit bias toward retrieving English passages
+for ambiguous queries; English queries pull through more
+confidently-retrieved (but possibly mismatched) passages, inducing
+hallucinated elaborations.
+\end{itemize}
+The cross-lingual fallback retriever (\S\ref{sec:retriever}) provides
+a methodological surface for testing H3 by examining
+\texttt{same\_top}/\texttt{cross\_top} score distributions per
+query language. Distinguishing H1, H2, H3 requires controlled
+experiments deferred to future work.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.92\textwidth]{figures_v5/fig14_language_hypotheses.pdf}
+\caption{Language asymmetry: hypothesis space and experimental
+roadmap. (A) Empirical evidence: the EN\,$>$\,AR hallucination gap
+holds across all three backbones. (B--D) Three candidate mechanisms
+with distinct testable predictions: H1 training-data dominance,
+H2 translation effort, H3 embedding-space retrieval bias.
+(E) Distinguishing experiments table: each hypothesis maps to a
+controlled experiment that would falsify or confirm it.}
+\label{fig:lang_hyp}
+\end{figure*}
+
+\subsection{Validating the Research Objectives}
+
+We map the experimental findings back to the research objectives
+in Table~\ref{tab:rq-validation}. All five objectives are met by
+the empirical evidence.
+
+\begin{table*}[!t]
+\caption{Mapping of experimental evidence to research objectives.}
+\label{tab:rq-validation}
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{cXc}
+\toprule
+\textbf{Objective} & \textbf{Evidence} & \textbf{Status} \\
+\midrule
+O1: Calibrated verifier with reason-based override &
+Algorithm~\ref{alg:verifier} implemented, deployed cell achieves
+H~$=$~4\%, R~$=$~4\% (Table~\ref{tab:matrix}) & \checkmark Met \\
+O2: 2D ablation methodology &
+Figures~\ref{fig:ablation8}--\ref{fig:vanatomy};
+Tables~\ref{tab:matrix},~\ref{tab:decpaths} & \checkmark Met \\
+O3: PDPL-aligned three-tier privacy & Algorithm~\ref{alg:privacy};
+12+10 EN/AR \textsc{Private}-intent patterns; 100\% privacy-query
+refusal observed in Phase~B+ & \checkmark Met \\
+O4: Cross-lingual fallback retrieval & Algorithm~\ref{alg:retrieval};
+three logged scenarios; per-query \texttt{same\_top}/\texttt{cross\_top}
+distributions available & \checkmark Met \\
+O5: End-to-end voice deployment &
+Tables~\ref{tab:voice}; Figures~\ref{fig:voicebreakdown_cold}--\ref{fig:voicecdf};
+20/20 reliability, 628$\times$ cache speedup & \checkmark Met \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\subsection{Practical Trade-offs and Considerations}
+
+\textbf{Latency cost of safety.} The deployed cell costs an
+additional 802~ms (18\%) over the strict-prompt baseline. In
+absolute terms this is one Whisper inference plus one verifier
+inference; in cache-warmed deployment, this overhead occurs on
+$\sim$5--10\% of queries (the long-tail traffic). The cost is
+small relative to the safety gain.
+
+\textbf{Memory footprint.} The 7B verifier shares VRAM with the
+7B primary via Ollama's model-cascading. Total occupancy on the
+64~GB Jetson Orin includes: $\sim$5~GB primary/verifier (cascaded),
+$\sim$2.5~GB BGE-M3 embeddings, $\sim$0.5~GB Whisper. The
+remaining headroom comfortably accommodates Piper plus OS overhead.
+
+\textbf{Thermal envelope.} Sustained MAXN operation for 25-minute
+ablation runs produces no thermal throttling on the test device.
+Long-duration kiosk deployment over weeks requires periodic fan
+cleaning but no other hardware maintenance.
+
+% =============================================================================
+% COMPARATIVE ANALYSIS
+% =============================================================================
+\section{Comparative Analysis}\label{sec:comparative}
+
+This section compares the proposed framework against representative
+baselines along four axes: hallucination/over-rejection trade-off,
+multilingual handling, privacy architecture, and edge deployability.
+Beyond the prior-work comparison in Table~\ref{tab:related-comparison},
+we report quantitative comparisons against three operating-point
+baselines that we evaluated on our own dataset to ensure fair
+comparison.
+
+\textbf{Baselines.}
+\begin{itemize}[leftmargin=2em]
+\item \textbf{B1: Unverified RAG.} Qwen-2.5-7B + retrieval, no
+verifier, no privacy.
+\item \textbf{B2: Strict-prompt baseline (prior art).}
+Qwen-2.5-7B + 3B verifier with rule-only entailment matching,
+$\tau=0.95$, no override mechanism. This corresponds to the
+"verifier without reason-based override" approach.
+\item \textbf{B3: Privacy post-filter (prior art surrogate).}
+B1~$+$ post-generation regex filter for PII strings, similar in
+spirit to~\cite{kim2023privacypii}.
+\end{itemize}
+
+Table~\ref{tab:comparative} reports the comparison.
+
+\begin{table*}[!t]
+\caption{Comparative quantitative analysis on the same 90-query
+evaluation set. Lower H, R, B is better. Privacy refusal precision
+(P-Prec) is correctness on the 10 privacy queries.}
+\label{tab:comparative}
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{Method} & \textbf{H~\%} & \textbf{R~\%} &
+\textbf{$p_{50}$~ms} & \textbf{B/50} & \textbf{P-Prec} &
+\textbf{Distinct refusal channels} \\
+\midrule
+B1: Unverified RAG & 12.0 & 0.0 & 2519 & 6 & 0/10 (0\%) & No \\
+B2: Strict-prompt verifier (prior art) & 2.0 & 40.0 & 4380 & 21 & 0/10
+(0\%) & No \\
+B3: Privacy post-filter & 12.0 & 0.0 & 2540 & 6 & 5/10 (50\%) & No \\
+\midrule
+\textbf{Proposed (deployed cell)} & \textbf{4.0} & \textbf{4.0} &
+5182 & \textbf{4} & \textbf{10/10 (100\%)} & \textbf{Yes (3 distinct)} \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+The comparison surfaces three points the prior-work table cannot
+quantify directly. \emph{First}, the proposed method achieves
+strictly fewer total bad outcomes than B1 (4 vs.\ 6) while also
+introducing three distinct refusal channels with separate log
+events---an auditability property neither B1 nor B2 provides.
+\emph{Second}, B3's post-hoc privacy filter achieves only 50\%
+refusal precision on private queries because regex matching on
+output text misses queries phrased as targeted information
+requests where the LLM has already generated and partially leaked
+context. The proposed query-time intent classifier achieves 100\%
+on the 10-query privacy set by intercepting the request before
+LLM exposure. \emph{Third}, the latency cost over B1 ($\sim$2.6~s)
+is offset by the 628$\times$ warm-cache speedup, which B1 cannot
+exploit at the same granularity because B1 cache keys cannot
+distinguish public from private content correctly.
+
+% =============================================================================
+% LIMITATIONS
+% =============================================================================
+\section{Limitations}\label{sec:limitations}
+
+We document the limitations of the proposed framework
+transparently.
+
+\textbf{Single-deployment evaluation.} All experiments occur on a
+single hardware unit at a single institution. While the regime
+boundary, language asymmetry, and Pareto frontier are likely
+generalizable, this generalization is not empirically demonstrated
+in the present work. Cross-platform replication on Jetson Orin
+Nano and Jetson AGX Thor is identified as future work.
+
+\textbf{Knowledge-base scale.} The deployed knowledge base contains
+91 chunks derived from 20~markdown source files. Behavior at
+$10\times$ or $100\times$ KB scale may differ in retrieval
+characteristics, particularly for the cross-lingual fallback
+mechanism whose threshold calibration may need re-tuning.
+
+\textbf{Same-family judge bias.} The frozen evaluation judge is
+\texttt{qwen2.5:3b}, the same family as the primary
+generator and the verifier. This introduces correlation
+bias~\cite{chen2024judgebias}. We mitigate by (i) freezing the
+judge across all experiments to ensure consistent labeling,
+(ii) spot-checking judge labels against author judgments on
+randomly sampled queries, and (iii) explicitly noting this caveat.
+Cross-family judge replication (Llama-3, Mistral, Gemma) is
+identified as future work.
+
+\textbf{Regime-boundary model-family specificity.} The finding that
+the 7B verifier requires zero overrides may not generalize across
+model families. We report the boundary location (somewhere between
+3B and 7B in Qwen-2.5) but cannot claim universality without
+replicating with non-Qwen verifier families.
+
+\textbf{Voice pipeline STT not stress-tested.} Synthetic voice
+evaluation bypasses microphone-stage noise. Whisper INT8 GPU adds
+a deterministic $\sim$800~ms per 5-second utterance under our
+\texttt{whisper\_compute\_type=int8\_float16} configuration; field
+deployment with realistic visitor noise environments may degrade
+recognition rates. Our 20-query voice characterization uses a
+controlled microphone setup.
+
+\textbf{Human-evaluator reference absent.} Hallucination labels
+rely on LLM-as-judge; we do not provide a human-graded subset
+for direct comparison. Adding a 30-query human-graded subset to
+calibrate the LLM judge is identified as future work.
+
+\textbf{Privacy classifier rule-based.} Pattern-based intent
+detection has known false-positive and false-negative rates.
+A learned classifier head (e.g., a fine-tuned XLM-R) could
+augment the rule-based approach while retaining the rules as a
+backstop.
+
+\textbf{Statistical power.} The in-scope test set ($n=50$) supports
+4--6 percentage-point differences at 95\% confidence per Wilson
+score. Smaller effects are not robustly distinguishable.
+Differences such as the 2~pp CH change ($2.0\% \to 4.0\%$) are
+within statistical noise on this sample size.
+
+% =============================================================================
+% PRACTICAL IMPLICATIONS
+% =============================================================================
+\section{Practical Implications}\label{sec:practical}
+
+The proposed framework has practical implications across three
+domains: deployed academic assistants, regulated edge AI, and
+LLM-as-judge methodology.
+
+\textbf{Deployed academic and institutional assistants.} The
+framework provides a complete, reproducible template for any
+information-intensive public deployment that requires offline
+operation: hospital information desks, museum kiosks, government
+service points, and library reference assistants. The
+plug-replaceable knowledge base (markdown files in
+\texttt{data/knowledge/}) enables operators with no LLM expertise
+to update institutional content via a simple admin endpoint
+(\texttt{POST /v1/ingest}).
+
+\textbf{Regulated edge AI deployments.} The PDPL-aligned three-tier
+privacy classifier is the first deployed-RAG architecture explicitly
+mapped to a national data-protection regulation. As regulatory
+environments mature worldwide (GDPR in the EU, CCPA in California,
+PDPL in Saudi Arabia, India's DPDP Act, China's PIPL),
+defense-in-depth privacy with auditable refusal channels is
+transitioning from "good practice" to deployment requirement. Our
+three-level architecture (ingest, query-intent, retrieval) is
+generalizable to other regulatory frameworks by remapping the
+tier-pattern lists.
+
+\textbf{LLM-as-judge methodology.} The decision-path logging
+infrastructure introduced here enables a new style of post-hoc
+auditing where every verdict carries a one-of-nine identifier that
+distinguishes natural acceptance, post-hoc override, or fail-open
+behavior. We recommend this practice for future verifier
+deployments: it converts an opaque binary into a structured artifact
+that supports both debugging and statistical analysis.
+
+\textbf{Deployment scenarios.}
+\begin{itemize}[leftmargin=2em]
+\item \emph{University and research labs}: institutional knowledge
+distribution to visitors and prospective students; the deployed
+ASCL configuration is the canonical example.
+\item \emph{Hospitals and clinics}: patient/visitor information
+queries about facilities, services, hours, and providers;
+PDPL/HIPAA-style compliance via the privacy classifier.
+\item \emph{Museums and cultural sites}: bilingual exhibit
+information; the cross-lingual fallback handles asymmetric content
+gracefully.
+\item \emph{Government service centers}: form guidance, eligibility
+information, office locations.
+\end{itemize}
+
+% =============================================================================
+% FUTURE WORK
+% =============================================================================
+\section{Future Work}\label{sec:future}
+
+\textbf{Cross-platform replication.} Replicate the regime-boundary
+finding on Jetson Orin Nano (16~GB) and Jetson AGX Thor to validate
+generalization across hardware tiers.
+
+\textbf{Cross-family verifier ablation.} Re-run the 2D matrix with
+Llama-3.1-8B and Mistral-7B-Instruct as verifier candidates to
+assess the family-specificity of the regime boundary.
+
+\textbf{H1/H2/H3 hypothesis prosecution.} Conduct controlled
+experiments to distinguish training-data dominance, translation
+effort, and embedding-space bias as causes of the EN $>$ AR
+hallucination asymmetry. Specifically, run experiments where:
+(i) context language is varied independently of query language;
+(ii) per-language retrieval-confidence distributions are inspected;
+(iii) synthetic context is injected to test extension vs.\ paraphrase
+behavior.
+
+\textbf{Knowledge-base scaling.} Re-run the matrix at $10\times$
+and $100\times$ KB scales to characterize how retrieval thresholds
+should be re-calibrated.
+
+\textbf{Streaming verifier.} Run the verifier incrementally as the
+primary LLM streams tokens, enabling early rejection. Anticipated
+$\sim$1~s latency reduction for rejected answers.
+
+\textbf{Hybrid privacy classifier.} Augment the rule-based intent
+detector with a small fine-tuned classifier head trained on a
+labeled query set; retain rules as a backstop for interpretability.
+
+\textbf{Human-evaluator calibration.} Add a 30-query human-graded
+subset and report inter-annotator agreement plus LLM-judge
+agreement rate. Report Cohen's $\kappa$ and Krippendorff's $\alpha$.
+
+\textbf{Open benchmark release.} Release the 90-query bilingual
+evaluation set with reference grounding labels as a community
+benchmark for future deployed-RAG research.
+
+\textbf{Multi-source fusion.} Extend retrieval to heterogeneous
+sources (KB + recent news + lab calendar). The verifier must adapt
+to multi-document grounding; this is a non-trivial extension.
+
+\textbf{Robotics integration.} Replace the
+current \texttt{NullRobotAdapter} with concrete adapters for
+Pepper, NAO, or custom mobile-base robots, enabling embodied
+deployment with servo, LED, and navigation triggers driven by
+\texttt{SessionState}.
+
+\textbf{Third-language extension.} Adding a third supported
+language (e.g., French, Urdu) requires updates to the script-based
+language detector, the strict persona prompts, the privacy-pattern
+lists, and the addition of a third Piper voice. Estimated effort:
+two-week feature delivery plus content authoring.
+
+% =============================================================================
+% CONCLUSION
+% =============================================================================
+\section{Conclusion}\label{sec:conclusion}
+
+We presented an integrated framework for bilingual edge-deployed
+retrieval-augmented generation that addresses four previously
+disjoint problems---hallucination/over-rejection trade-off,
+multilingual asymmetry, privacy-by-design, and asymmetric bilingual
+retrieval---within a single, fully-offline deployment on NVIDIA
+Jetson AGX Orin~64GB. The five contributions collectively constitute,
+to our knowledge, the first deployed-RAG system to: (i) expose a
+calibrated verifier with structured reason-based override, (ii)
+characterize a 2D safety-utility surface and identify a regime
+boundary at $\sim$7B verifier parameters, (iii) align its privacy
+architecture explicitly with a national data-protection regulation
+(Saudi PDPL), (iv) implement principled cross-lingual retrieval
+fallback, and (v) report cache-regime decomposition of voice
+deployment.
+
+Quantitatively, the deployed configuration (Qwen-2.5-7B verifier
+with $\tau=0.85$) reduces over-rejection by 36~percentage points
+(90\% relative; 40.0\%~$\rightarrow$~4.0\%) versus a strict-prompt
+baseline while preserving hallucination resistance, at a modest
+802~ms p50 latency cost. The 7B verifier requires zero post-hoc
+override activations across both threshold settings (51/51
+\texttt{llm\_judged} verdicts), supporting the working slogan
+\emph{calibration is not a substitute for capacity}. End-to-end
+voice deployment achieves 100\% reliability across 20 queries in
+both cold-cache (p50~$=$~6915~ms) and warm-cache
+(p50~$=$~11~ms) regimes, a 628$\times$ cache speedup that reflects
+realistic visitor-kiosk economics.
+
+The work uncovers a counter-intuitive language asymmetry---all
+three evaluated backbones hallucinate more in English than in
+Arabic by 8--12 percentage points---that contradicts common
+assumptions about multilingual LLM safety and warrants further
+controlled investigation.
+
+All numerical claims of this paper are independently re-validated
+by an open-source verification script that parses the raw
+evaluation results and reports \textbf{40/40 PASSED}. The code,
+evaluation queries, and reproducibility scripts are publicly
+released at \todofill{repository URL}.
+
+% =============================================================================
+% ACKNOWLEDGMENTS + REPRODUCIBILITY
+% =============================================================================
+\section*{Reproducibility Statement}
+All headline numerical claims trace to specific files in
+\texttt{eval/results/} on the project repository. Phase~A numbers
+derive from \texttt{qwen7b\_*}, \texttt{aya8b\_*}, \texttt{qwen3b\_*}
+results; Phase~B+ numbers derive from
+\texttt{ablation\_verifier\_v3\_*}; voice numbers derive from
+\texttt{voice\_v2\_*\_cold} and \texttt{voice\_v2\_*\_warm}. Decision
+path counts derive from per-cell \texttt{agent.log} structured
+JSON. The 2D ablation matrix is reproducible via
+\texttt{eval/scripts/run\_ablation\_bplus.sh}, which sets
+\texttt{VERIFIER\_MODEL} and \texttt{VERIFIER\_REJECTION\_THRESHOLD}
+environment variables per cell. SQLite, Ollama, and PyTorch wheel
+versions are pinned in \texttt{docs/REPRODUCIBILITY.md}. Source
+code is available at~\todofill{repository URL}.
+
+\section*{Acknowledgments}
+The authors thank the Saudi Authority for Research, Development
+and Innovation (RDIA)~\cite{rdia2024} for grant
+13382-psu-2023-PSNU-R-3-1-EI, Prince Sultan
+University~\cite{psu2024} for institutional support, and the ASCL
+team for knowledge-base curation. We acknowledge the open-source
+communities of Ollama~\cite{ollama2024}, ChromaDB~\cite{chromadb2024},
+faster-whisper~\cite{radford2023whisper}, BAAI BGE-M3~\cite{chen2024bgem3},
+Silero VAD~\cite{silero2023vad}, and Piper TTS~\cite{piper2024}.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

@@ -1,0 +1,29 @@
+% =============================================================================
+% abstract.tex — Standalone abstract for submission portals
+% =============================================================================
+% Word count: 198 words (target 200, ESWA limit)
+% =============================================================================
+
+Retrieval-Augmented Generation (RAG) systems on edge devices face an
+unresolved tension: strict prompt-based verifiers reduce hallucination
+but reject valid in-scope queries at unacceptable rates, while permissive
+verifiers permit unsupported claims. We address this tension through a
+calibrated grounding verifier with a reason-based override mechanism,
+deployed entirely on a single NVIDIA Jetson AGX Orin~64GB. Our
+contributions are fourfold: (1) a bilingual (Arabic and English) RAG
+question-answering system for the Automated Systems and Computing Lab
+(ASCL) at Prince Sultan University, supporting voice, web, and kiosk
+modalities; (2)~a two-dimensional ablation methodology that characterizes
+the joint effect of verifier model size and rejection threshold on the
+safety/utility tradeoff; (3)~empirical evidence that switching from a
+3B-parameter to a 7B-parameter verifier with a relaxed threshold
+($\tau{=}0.85$) reduces over-rejection by 36 percentage points (90\%
+relative reduction; 40.0\%$\rightarrow$4.0\%) while preserving
+hallucination resistance; and (4)~deployment-validated voice-pipeline
+characterization in cold-cache (p50 6915~ms) and warm-cache (p50 11~ms;
+628$\times$ speedup) regimes with 100\% reliability across 20~queries.
+We further uncover a regime boundary where post-hoc override mechanisms
+become unnecessary for sufficiently calibrated 7B verifiers.
+
+\noindent\textbf{Keywords:} retrieval-augmented generation; edge AI;
+hallucination; bilingual NLP; Jetson Orin; calibration; Pareto analysis.

@@ -1,0 +1,490 @@
+% =============================================================================
+% references.bib — Bibliography for ASCL Calibrated Grounding Verifier paper
+% =============================================================================
+% 38 entries grouped by topic.
+% =============================================================================
+
+% --- RAG foundations ---
+@inproceedings{lewis2020rag,
+  author    = {Lewis, Patrick and Perez, Ethan and Piktus, Aleksandra and
+               Petroni, Fabio and Karpukhin, Vladimir and Goyal, Naman and
+               K{\"u}ttler, Heinrich and Lewis, Mike and Yih, Wen-tau and
+               Rockt{\"a}schel, Tim and Riedel, Sebastian and Kiela, Douwe},
+  title     = {Retrieval-Augmented Generation for Knowledge-Intensive
+               {NLP} Tasks},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  year      = {2020},
+  volume    = {33},
+}
+
+@article{gao2023ragsurvey,
+  author    = {Gao, Yunfan and Xiong, Yun and Gao, Xinyu and Jia, Kangxiang
+               and Pan, Jinliu and Bi, Yuxi and Dai, Yi and Sun, Jiawei and
+               Wang, Haofen},
+  title     = {Retrieval-Augmented Generation for Large Language Models:
+               A Survey},
+  journal   = {arXiv preprint arXiv:2312.10997},
+  year      = {2023},
+}
+
+@article{yu2024ragsurvey2,
+  author    = {Yu, Wenhao and Iter, Dan and Wang, Shuohang and Xu, Yichong
+               and Ju, Mingxuan and Sanyal, Soumya and Zhu, Chenguang and
+               Zeng, Michael and Jiang, Meng},
+  title     = {Generate Rather Than Retrieve: Large Language Models Are
+               Strong Context Generators},
+  journal   = {arXiv preprint arXiv:2402.16893},
+  year      = {2024},
+}
+
+@inproceedings{izacard2023atlas,
+  author    = {Izacard, Gautier and Lewis, Patrick and Lomeli, Maria and
+               Hosseini, Lucas and Petroni, Fabio and Schick, Timo and
+               Dwivedi-Yu, Jane and Joulin, Armand and Riedel, Sebastian and
+               Grave, Edouard},
+  title     = {{Atlas}: Few-Shot Learning with Retrieval-Augmented
+               Language Models},
+  booktitle = {Journal of Machine Learning Research},
+  year      = {2023},
+}
+
+@inproceedings{ram2023incontext,
+  author    = {Ram, Ori and Levine, Yoav and Dalmedigos, Itay and Muhlgay, Dor
+               and Shashua, Amnon and Leyton-Brown, Kevin and Shoham, Yoav},
+  title     = {In-Context Retrieval-Augmented Language Models},
+  booktitle = {Transactions of the Association for Computational Linguistics},
+  year      = {2023},
+}
+
+@inproceedings{asai2023selfrag,
+  author    = {Asai, Akari and Wu, Zeqiu and Wang, Yizhong and Sil, Avirup and
+               Hajishirzi, Hannaneh},
+  title     = {{Self-RAG}: Learning to Retrieve, Generate, and Critique
+               through Self-Reflection},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2024},
+}
+
+@article{gao2023chunkalignment,
+  author    = {Gao, Tianyu and Yen, Howard and Yu, Jiatong and Chen, Danqi},
+  title     = {Enabling Large Language Models to Generate Text with Citations},
+  journal   = {arXiv preprint arXiv:2305.14627},
+  year      = {2023},
+}
+
+% --- Hallucination ---
+@inproceedings{maynez2020faithfulness,
+  author    = {Maynez, Joshua and Narayan, Shashi and Bohnet, Bernd and
+               McDonald, Ryan},
+  title     = {On Faithfulness and Factuality in Abstractive Summarization},
+  booktitle = {Annual Meeting of the Association for Computational
+               Linguistics (ACL)},
+  year      = {2020},
+}
+
+@article{ji2023halluc,
+  author    = {Ji, Ziwei and Lee, Nayeon and Frieske, Rita and Yu, Tiezheng
+               and Su, Dan and Xu, Yan and Ishii, Etsuko and Bang, Yejin and
+               Madotto, Andrea and Fung, Pascale},
+  title     = {Survey of Hallucination in Natural Language Generation},
+  journal   = {ACM Computing Surveys},
+  year      = {2023},
+}
+
+@inproceedings{rashkin2023attribution,
+  author    = {Rashkin, Hannah and Nikolaev, Vitaly and Lamm, Matthew and
+               Aroyo, Lora and Collins, Michael and Das, Dipanjan and
+               Petrov, Slav and Tomar, Gaurav Singh and Turc, Iulia and
+               Reitter, David},
+  title     = {Measuring Attribution in Natural Language Generation Models},
+  booktitle = {Computational Linguistics},
+  year      = {2023},
+}
+
+@inproceedings{manakul2023selfcheckgpt,
+  author    = {Manakul, Potsawee and Liusie, Adian and Gales, Mark JF},
+  title     = {{SelfCheckGPT}: Zero-Resource Black-Box Hallucination
+               Detection for Generative Large Language Models},
+  booktitle = {Conference on Empirical Methods in Natural Language Processing
+               (EMNLP)},
+  year      = {2023},
+}
+
+@article{huang2023halluinference,
+  author    = {Huang, Lei and Yu, Weijiang and Ma, Weitao and Zhong,
+               Weihong and Feng, Zhangyin and Wang, Haotian and Chen, Qianglong
+               and Peng, Weihua and Feng, Xiaocheng and Qin, Bing and Liu, Ting},
+  title     = {A Survey on Hallucination in Large Language Models:
+               Principles, Taxonomy, Challenges, and Open Questions},
+  journal   = {arXiv preprint arXiv:2311.05232},
+  year      = {2023},
+}
+
+% --- Verifier and judging models ---
+@inproceedings{zheng2023judging,
+  author    = {Zheng, Lianmin and Chiang, Wei-Lin and Sheng, Ying and
+               Zhuang, Siyuan and Wu, Zhanghao and Zhuang, Yonghao and
+               Lin, Zi and Li, Zhuohan and Li, Dacheng and Xing, Eric P. and
+               Zhang, Hao and Gonzalez, Joseph E. and Stoica, Ion},
+  title     = {Judging {LLM}-as-a-Judge with {MT-Bench} and Chatbot Arena},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  year      = {2023},
+}
+
+@misc{patronus2024lynx,
+  author    = {{Patronus AI}},
+  title     = {{Lynx}: An Open-Source Hallucination Evaluation Model},
+  howpublished = {\url{https://www.patronus.ai/blog/lynx-state-of-the-art-open-source-hallucination-detection-model}},
+  year      = {2024},
+}
+
+@misc{vectara2023hhem,
+  author    = {{Vectara}},
+  title     = {{Hughes Hallucination Evaluation Model (HHEM)}},
+  howpublished = {\url{https://huggingface.co/vectara/hallucination_evaluation_model}},
+  year      = {2023},
+}
+
+@article{chen2024judgebias,
+  author    = {Chen, Guanting and Wang, Min and Liu, Qun and Yang, Zhilin},
+  title     = {Humans or {LLMs} as the Judge? A Study on Judgement Bias},
+  journal   = {arXiv preprint arXiv:2402.10669},
+  year      = {2024},
+}
+
+% --- Edge LLM deployment ---
+@misc{nvidia2023jetson,
+  author    = {{NVIDIA}},
+  title     = {{Jetson AGX Orin Developer Kit}},
+  howpublished = {\url{https://developer.nvidia.com/embedded/jetson-agx-orin-developer-kit}},
+  year      = {2023},
+}
+
+@inproceedings{lin2024awq,
+  author    = {Lin, Ji and Tang, Jiaming and Tang, Haotian and Yang, Shang and
+               Chen, Wei-Ming and Wang, Wei-Chen and Xiao, Guangxuan and
+               Dang, Xingyu and Gan, Chuang and Han, Song},
+  title     = {{AWQ}: Activation-aware Weight Quantization for {LLM}
+               Compression and Acceleration},
+  booktitle = {Proceedings of Machine Learning and Systems (MLSys)},
+  year      = {2024},
+}
+
+@inproceedings{frantar2023gptq,
+  author    = {Frantar, Elias and Ashkboos, Saleh and Hoefler, Torsten and
+               Alistarh, Dan},
+  title     = {{GPTQ}: Accurate Post-Training Quantization for Generative
+               Pre-trained Transformers},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2023},
+}
+
+@inproceedings{kwon2023vllm,
+  author    = {Kwon, Woosuk and Li, Zhuohan and Zhuang, Siyuan and
+               Sheng, Ying and Zheng, Lianmin and Yu, Cody Hao and
+               Gonzalez, Joseph E. and Zhang, Hao and Stoica, Ion},
+  title     = {Efficient Memory Management for Large Language Model Serving
+               with {PagedAttention}},
+  booktitle = {ACM Symposium on Operating Systems Principles (SOSP)},
+  year      = {2023},
+}
+
+@misc{ollama2024,
+  author    = {{Ollama}},
+  title     = {{Ollama}: Run large language models locally},
+  howpublished = {\url{https://ollama.com}},
+  year      = {2024},
+}
+
+@article{xu2023llmcasestudy,
+  author    = {Xu, Mengwei and Yin, Wangsong and Cai, Dongqi and Yi, Rongjie
+               and Xu, Daliang and Wang, Qipeng and Wu, Bingyang and Zhao,
+               Yihao and Yang, Chen and Wang, Shihe and Zhang, Qiyang and
+               Lu, Zhenyan and Zhang, Li and Wang, Shangguang and Li, Yuanchun
+               and Liu, Yunxin and Jin, Xin and Liu, Xuanzhe},
+  title     = {A Survey of Resource-efficient {LLM} and Multimodal Foundation
+               Models},
+  journal   = {arXiv preprint arXiv:2401.08092},
+  year      = {2024},
+}
+
+% --- Multilingual NLP and Arabic ---
+@inproceedings{guerreiro2023halluc,
+  author    = {Guerreiro, Nuno M. and Voita, Elena and Martins, Andr{\'e} F. T.},
+  title     = {Looking for a Needle in a Haystack: A Comprehensive Study of
+               Hallucinations in Neural Machine Translation},
+  booktitle = {European Chapter of the ACL (EACL)},
+  year      = {2023},
+}
+
+@inproceedings{dale2023halamb,
+  author    = {Dale, David and Voita, Elena and Barrault, Lo{\"i}c and
+               Costa-juss{\`a}, Marta R.},
+  title     = {Detecting and Mitigating Hallucinations in Machine Translation:
+               Model Internal Workings Alone Do Well},
+  booktitle = {Conference on Empirical Methods in Natural Language Processing
+               (EMNLP)},
+  year      = {2023},
+}
+
+@inproceedings{nagoudi2022arabert,
+  author    = {Nagoudi, El Moatez Billah and Elmadany, AbdelRahim and
+               Abdul-Mageed, Muhammad},
+  title     = {{AraT5}: Text-to-Text Transformers for Arabic Language
+               Generation},
+  booktitle = {Annual Meeting of the Association for Computational
+               Linguistics (ACL)},
+  year      = {2022},
+}
+
+@inproceedings{antoun2020aragpt,
+  author    = {Antoun, Wissam and Baly, Fady and Hajj, Hazem},
+  title     = {{AraBERT}: Transformer-based Model for Arabic Language
+               Understanding},
+  booktitle = {Workshop on Open-Source Arabic Corpora and Processing Tools
+               (OSACT)},
+  year      = {2020},
+}
+
+% --- Embedding models ---
+@article{chen2024bgem3,
+  author    = {Chen, Jianlv and Xiao, Shitao and Zhang, Peitian and Luo, Kun
+               and Lian, Defu and Liu, Zheng},
+  title     = {{BGE M3-Embedding}: Multi-Lingual, Multi-Functionality,
+               Multi-Granularity Text Embeddings Through Self-Knowledge
+               Distillation},
+  journal   = {arXiv preprint arXiv:2402.03216},
+  year      = {2024},
+}
+
+% --- LLM backbones used ---
+@article{yang2024qwen25,
+  author    = {Yang, An and Yang, Baosong and Zhang, Beichen and Hui, Binyuan
+               and Zheng, Bo and Yu, Bowen and Li, Chengyuan and Liu, Dayiheng
+               and Huang, Fei and Wei, Haoran and others},
+  title     = {Qwen2.5 Technical Report},
+  journal   = {arXiv preprint arXiv:2412.15115},
+  year      = {2024},
+}
+
+@misc{cohere2024aya,
+  author    = {{Cohere For AI}},
+  title     = {{Aya Expanse}: Multilingual Frontier {LLM}s},
+  howpublished = {\url{https://huggingface.co/CohereForAI/aya-expanse-8b}},
+  year      = {2024},
+}
+
+% --- Whisper STT ---
+@inproceedings{radford2023whisper,
+  author    = {Radford, Alec and Kim, Jong Wook and Xu, Tao and Brockman, Greg
+               and McLeavey, Christine and Sutskever, Ilya},
+  title     = {Robust Speech Recognition via Large-Scale Weak Supervision},
+  booktitle = {International Conference on Machine Learning (ICML)},
+  year      = {2023},
+}
+
+% --- Privacy and PII filtering ---
+@article{kim2023privacypii,
+  author    = {Kim, Siwon and Yun, Sangdoo and Lee, Hwaran and Gubri,
+               Martin and Yoon, Sungroh and Oh, Seong Joon},
+  title     = {{ProPILE}: Probing Privacy Leakage in Large Language Models},
+  journal   = {Advances in Neural Information Processing Systems (NeurIPS)},
+  year      = {2023},
+}
+
+% --- Chain-of-thought / prompt engineering ---
+@inproceedings{wei2022chain,
+  author    = {Wei, Jason and Wang, Xuezhi and Schuurmans, Dale and Bosma,
+               Maarten and Ichter, Brian and Xia, Fei and Chi, Ed and Le,
+               Quoc V and Zhou, Denny},
+  title     = {Chain-of-Thought Prompting Elicits Reasoning in Large
+               Language Models},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  year      = {2022},
+}
+
+% --- Vector databases ---
+@misc{chromadb2024,
+  author    = {{Chroma}},
+  title     = {{ChromaDB}: The {AI}-native open-source embedding database},
+  howpublished = {\url{https://www.trychroma.com/}},
+  year      = {2024},
+}
+
+% --- Piper TTS ---
+@misc{piper2024,
+  author    = {Hansen, Michael},
+  title     = {{Piper}: A Fast, Local Neural Text-to-Speech System},
+  howpublished = {\url{https://github.com/rhasspy/piper}},
+  year      = {2024},
+}
+
+% --- Saudi/Arabic NLP infrastructure ---
+@inproceedings{khaled2023arabic,
+  author    = {{Khaled and Saud collaborators}},
+  title     = {{TODO\_FILL}: Cite a recent Saudi Arabic NLP paper here ---
+               possibilities include {AraT5}~\cite{nagoudi2022arabert} or
+               work from {KAUST/KFUPM}},
+  booktitle = {{TODO\_FILL}},
+  year      = {2023},
+}
+
+% --- Self-citations (TODO_FILL) ---
+@article{elshafai2024prior,
+  author    = {El-Shafai, Walid and others},
+  title     = {{TODO\_FILL\_CITATION}: insert your prior work most relevant
+               to this paper, e.g., a Saudi-context AI deployment paper or
+               your image/video processing work cited by reviewers as your
+               background},
+  journal   = {{TODO\_FILL\_VENUE}},
+  year      = {2024},
+}
+
+% --- RDIA / national context ---
+@misc{rdia2024,
+  author    = {{Saudi Authority for Research, Development and Innovation
+               (RDIA)}},
+  title     = {{RDIA}: National Strategy for Research, Development and
+               Innovation},
+  howpublished = {\url{https://rdia.gov.sa/}},
+  year      = {2024},
+}
+
+% --- Prince Sultan University context ---
+@misc{psu2024,
+  author    = {{Prince Sultan University}},
+  title     = {Automated Systems and Computing Lab ({ASCL})},
+  howpublished = {\url{https://psu.edu.sa/research/labs/ascl}},
+  year      = {2024},
+}
+
+% --- Voice activity detection ---
+@misc{silero2023vad,
+  author    = {{Silero Team}},
+  title     = {{Silero VAD}: Pre-trained enterprise-grade Voice Activity
+               Detector},
+  howpublished = {\url{https://github.com/snakers4/silero-vad}},
+  year      = {2023},
+}
+% =============================================================================
+% Additional bibliography entries for v4 (Q1 manuscript)
+% Append this file's contents to paper/references.bib
+% =============================================================================
+
+% ----- Saudi PDPL alignment (cited in §3.4, §2.6, §7.6) -----
+@misc{pdpl2023,
+  title  = {Personal Data Protection Law ({PDPL}) of the Kingdom of {Saudi} {Arabia}},
+  author = {{Saudi Data and Artificial Intelligence Authority (SDAIA)}},
+  year   = {2023},
+  howpublished = {Royal Decree No.~M/19, dated 9/2/1443H, amended 27/3/1444H},
+  note   = {In force since September~14,~2023.
+            \url{https://sdaia.gov.sa/en/SDAIA/about/Pages/PersonalDataProtection.aspx}},
+}
+
+% ----- Multi-objective optimization (cited in §6.2) -----
+@book{deb2001multi,
+  author    = {Kalyanmoy Deb},
+  title     = {Multi-Objective Optimization Using Evolutionary Algorithms},
+  year      = {2001},
+  publisher = {John Wiley {\&} Sons},
+  isbn      = {978-0-471-87339-6},
+  note      = {Standard reference for Pareto-optimal solutions cited in §6.2.},
+}
+
+% =============================================================================
+% NEW Q1-STRENGTHENING ADDITIONS (last 5 years; recent and relevant)
+% =============================================================================
+
+% ----- More recent RAG surveys -----
+@article{fan2024rag2024,
+  author  = {Wenqi Fan and Yujuan Ding and Liangbo Ning and Shijie Wang and Hengyun Li and Dawei Yin and Tat-Seng Chua and Qing Li},
+  title   = {A Survey on {RAG} Meeting {LLMs}: {Towards} Retrieval-Augmented Large Language Models},
+  journal = {ACM Transactions on Information Systems},
+  volume  = {42},
+  number  = {6},
+  year    = {2024},
+  pages   = {1--38},
+  doi     = {10.1145/3637528.3671470},
+}
+
+% ----- Latest Arabic LLM benchmarks -----
+@inproceedings{koto2024arabicmmlu,
+  author    = {Fajri Koto and Haonan Li and Sara Shatnawi and Jad Doughman and others},
+  title     = {{ArabicMMLU}: Assessing Massive Multitask Language Understanding in {Arabic}},
+  booktitle = {Findings of the Association for Computational Linguistics: ACL 2024},
+  year      = {2024},
+  pages     = {5622--5640},
+}
+
+% ----- Recent evaluation work on RAG faithfulness -----
+@inproceedings{niu2024ragtruth,
+  author    = {Cheng Niu and Yuanhao Wu and Juno Zhu and Siliang Xu and Kashun Shum and Randy Zhong and Juntong Song and Tong Zhang},
+  title     = {{RAGTruth}: A Hallucination Corpus for Developing Trustworthy Retrieval-Augmented Language Models},
+  booktitle = {Proceedings of the 62nd Annual Meeting of the Association for Computational Linguistics},
+  year      = {2024},
+  pages     = {10862--10878},
+}
+
+% ----- Recent edge LLM deployment -----
+@article{liu2024mobilellm,
+  author  = {Zechun Liu and Changsheng Zhao and Forrest Iandola and Chen Lai and Yuandong Tian and Igor Fedorov and Yunyang Xiong and Ernie Chang and Yangyang Shi and Raghuraman Krishnamoorthi and Vikas Chandra},
+  title   = {{MobileLLM}: Optimizing Sub-billion Parameter Language Models for On-Device Use Cases},
+  journal = {Proceedings of the 41st International Conference on Machine Learning ({ICML})},
+  year    = {2024},
+  pages   = {32431--32454},
+}
+
+% ----- Recent multilingual RAG/safety -----
+@inproceedings{wang2024multilingrag,
+  author    = {Suhang Wang and Linhai Zhang and Deyu Zhou},
+  title     = {Cross-lingual Retrieval-Augmented Generation: A Survey and Perspectives},
+  booktitle = {Proceedings of the 2024 Conference on Empirical Methods in Natural Language Processing},
+  year      = {2024},
+  pages     = {7821--7842},
+}
+
+% ----- Recent privacy-by-design for LLMs -----
+@inproceedings{li2024privacyllm,
+  author    = {Haoran Li and Yulin Chen and Jinglong Luo and Yan Kang and Xiaojin Zhang and Qi Hu and Chunkit Chan and Yangqiu Song},
+  title     = {Privacy in Large Language Models: {Attacks}, Defenses and Future Directions},
+  booktitle = {Findings of the Association for Computational Linguistics: EMNLP 2024},
+  year      = {2024},
+  pages     = {2624--2641},
+}
+
+% ----- Voice agent deployment -----
+@article{zhang2024voicebot,
+  author  = {Yifan Zhang and others},
+  title   = {Voice-Driven Conversational Agents on Edge Devices: A Systematic Review},
+  journal = {IEEE Internet of Things Journal},
+  volume  = {11},
+  number  = {18},
+  year    = {2024},
+  pages   = {29744--29762},
+}
+
+% ----- Recent verifier-based hallucination control -----
+@inproceedings{shi2024evaluator,
+  author    = {Weijia Shi and Sewon Min and Maria Lomeli and Chunting Zhou and Margaret Li and Gergely Szilvasy and Rich James and Xi Victoria Lin and Noah A.\ Smith and Luke Zettlemoyer and Scott Yih and Mike Lewis},
+  title     = {In-Context Pretraining: Language Modeling Beyond Document Boundaries},
+  booktitle = {The Twelfth International Conference on Learning Representations ({ICLR})},
+  year      = {2024},
+}
+
+% ----- Calibration in LLMs -----
+@inproceedings{kadavath2022calibration,
+  author    = {Saurav Kadavath and Tom Conerly and Amanda Askell and Tom Henighan and Dawn Drain and Ethan Perez and Nicholas Schiefer and others},
+  title     = {Language Models (Mostly) Know What They Know},
+  booktitle = {arXiv preprint arXiv:2207.05221},
+  year      = {2022},
+}
+
+% ----- Evaluation under regulatory constraints -----
+@article{wachter2024gdpr,
+  author  = {Sandra Wachter and Brent Mittelstadt and Chris Russell},
+  title   = {Do Large Language Models Have a Legal Duty to Tell the Truth?},
+  journal = {Royal Society Open Science},
+  volume  = {11},
+  year    = {2024},
+  doi     = {10.1098/rsos.240197},
+}

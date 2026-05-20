@@ -1,0 +1,130 @@
+
+# ascl-voice-agent — .gitignore (hardened)
+
+# Secrets & environment
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+secrets/
+credentials.json
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg
+*.egg-info/
+build/
+dist/
+.eggs/
+wheels/
+
+# Virtual envs
+.venv/
+venv/
+env/
+ENV/
+.python-version
+
+# Tests / coverage / linters
+.tox/
+.nox/
+.coverage
+.coverage.*
+.cache
+coverage.xml
+htmlcov/
+.pytest_cache/
+.hypothesis/
+.mypy_cache/
+.ruff_cache/
+
+# ML / model artifacts
+*.pt
+*.pth
+*.onnx
+*.bin
+*.safetensors
+*.gguf
+*.ckpt
+*.h5
+*.tflite
+models/
+checkpoints/
+weights/
+
+# Audio
+*.wav
+*.mp3
+*.flac
+*.ogg
+*.webm
+*.m4a
+!tests/**/*.wav
+!tests/**/*.mp3
+!demo/**/*.wav
+
+# Data (review case-by-case)
+data/raw/
+data/processed/
+data/cache/
+
+# Working-copy backups — never commit
+*.bak
+*.broken
+*.pre_*
+*.phase_*
+*.cache_bak
+*.pkg_a_baseline
+*.v[0-9]
+.phase*_backup/
+.v*_backup/
+.pathc_backups/
+*.pre_privacy_merge
+*.pre_langfilter
+knowledge.pre_v2_backup/
+
+# LaTeX
+*.aux
+*.bbl
+*.blg
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+*.out
+*.toc
+*.lof
+*.lot
+*.log
+
+# Runtime
+logs/
+*.log.*
+*.pid
+
+# IDEs / OS
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+._*
+Thumbs.db
+desktop.ini
+
+# Project-specific
+.trash_*/
+voice_v*_2026*_cold/
+voice_v*_2026*_warm/
+out/
+outputs/
+GITIGNORE_EOF
+
+# Verify
+ls -la .gitignore
+head -5 .gitignore

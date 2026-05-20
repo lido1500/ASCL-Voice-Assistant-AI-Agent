@@ -1,0 +1,246 @@
+"""The agent core. Pure logic: RAG -> prompt -> LLM -> answer.
+
+Given a session (for history) and the user query, returns an AgentAnswer.
+A streaming variant is provided for the voice controller (future).
+
+Post-processing: all LLM replies are run through `_strip_markdown` before
+being returned. This removes bold/italic stars, bullet markers, numbered
+list prefixes, headers, and backticks so that the text reads cleanly
+through Piper TTS and displays cleanly in the kiosk UI.
+"""
+from __future__ import annotations
+
+import re
+from typing import AsyncIterator, Dict, List, Optional, Tuple
+
+from ..cache.faq_cache import FAQCache
+from ..core.language import detect_language, normalize_for_cache
+from ..core.prompt import REFUSAL, build_system_prompt
+from ..core.types import AgentAnswer, Language, Message, Session
+from ..exceptions import LLMError
+from ..logging_setup import get_logger
+from ..rag.retriever import Retriever
+from ..settings import get_settings
+from .ollama_client import OllamaClient, get_ollama_client
+
+_logger = get_logger(__name__)
+
+
+# ---------------------------------------------------------------------------
+# Output sanitization
+# ---------------------------------------------------------------------------
+
+# Pre-compiled regex patterns (compiled once at module load).
+_RE_BOLD_ITALIC_STAR = re.compile(r"\*{1,3}([^*\n]+?)\*{1,3}")
+_RE_BOLD_ITALIC_UNDERSCORE = re.compile(r"_{1,2}([^_\n]+?)_{1,2}")
+_RE_HEADER = re.compile(r"^#{1,6}\s*", flags=re.MULTILINE)
+_RE_BULLET = re.compile(r"^\s*[-*+]\s+", flags=re.MULTILINE)
+_RE_NUMBERED = re.compile(r"^\s*\d+[.)]\s+", flags=re.MULTILINE)
+_RE_NEWLINES = re.compile(r"\s*\n+\s*")
+_RE_MULTISPACE = re.compile(r"\s{2,}")
+_RE_MULTIPERIOD = re.compile(r"\.{2,}")
+_RE_COLON_PERIOD = re.compile(r":\s*\.")
+_RE_LAST_SENTENCE = re.compile(r"^(.*[.!?؟])", flags=re.DOTALL)
+
+# Characters that count as sentence terminators, including Arabic question
+# mark (U+061F) and CJK full stop.
+_TERMINAL_PUNCT = ".!?؟。"
+
+
+def _strip_markdown(text: str) -> str:
+    """Remove markdown artifacts that sound wrong through TTS and look
+    ugly in the kiosk UI. Also trims incomplete trailing sentences that
+    result from hitting the max-token limit mid-generation.
+    """
+    if not text:
+        return text
+    # Remove emphasis markers while keeping the inner content.
+    text = _RE_BOLD_ITALIC_STAR.sub(r"\1", text)
+    text = _RE_BOLD_ITALIC_UNDERSCORE.sub(r"\1", text)
+    # Remove headers, bullet markers, numbered-list prefixes.
+    text = _RE_HEADER.sub("", text)
+    text = _RE_BULLET.sub("", text)
+    text = _RE_NUMBERED.sub("", text)
+    # Remove code backticks entirely.
+    text = text.replace("`", "")
+    # Collapse newlines into ". " so lists read as sentences.
+    text = _RE_NEWLINES.sub(". ", text)
+    # Collapse any runs of whitespace.
+    text = _RE_MULTISPACE.sub(" ", text)
+    # Clean up any ".." or ":." artifacts from the collapse above.
+    text = _RE_MULTIPERIOD.sub(".", text)
+    text = _RE_COLON_PERIOD.sub(":", text)
+    text = text.strip()
+    # If we ended mid-sentence (token truncation), trim back to the last
+    # complete sentence. Works for Arabic (؟) and Latin (.!?) punctuation.
+    if text and text[-1] not in _TERMINAL_PUNCT:
+        match = _RE_LAST_SENTENCE.search(text)
+        if match:
+            candidate = match.group(1).strip()
+            if candidate:
+                text = candidate
+    return text
+
+
+# ---------------------------------------------------------------------------
+# Agent
+# ---------------------------------------------------------------------------
+
+
+class AgentPipeline:
+    def __init__(self) -> None:
+        self.settings = get_settings()
+        self.retriever = Retriever()
+        self.llm: OllamaClient = get_ollama_client()
+        self.cache = FAQCache(max_size=256, ttl_seconds=3600)
+
+    # -- helpers ----------------------------------------------------------
+
+    def _resolve_language(
+        self,
+        session: Session,
+        user_text: str,
+        hint: Optional[Language],
+    ) -> Language:
+        lang = hint or detect_language(user_text)
+        if lang == Language.UNKNOWN:
+            lang = session.preferred_language or Language.EN
+        session.preferred_language = lang
+        return lang
+
+    def _build_messages(
+        self,
+        system_prompt: str,
+        history: List[Message],
+        user_text: str,
+    ) -> List[Dict]:
+        msgs: List[Dict] = [{"role": "system", "content": system_prompt}]
+        for m in history:
+            if m.role in ("user", "assistant"):
+                msgs.append({"role": m.role, "content": m.content})
+        msgs.append({"role": "user", "content": user_text})
+        return msgs
+
+    def _record_turn(
+        self,
+        session: Session,
+        user_text: str,
+        answer_text: str,
+        lang: Language,
+    ) -> None:
+        session.append(
+            Message(role="user", content=user_text, language=lang),
+            self.settings.session_history_turns,
+        )
+        session.append(
+            Message(role="assistant", content=answer_text, language=lang),
+            self.settings.session_history_turns,
+        )
+
+    # -- public -----------------------------------------------------------
+
+    async def answer(
+        self,
+        session: Session,
+        user_text: str,
+        language_hint: Optional[Language] = None,
+    ) -> AgentAnswer:
+        lang = self._resolve_language(session, user_text, language_hint)
+
+        # 1. FAQ cache
+        cache_key = normalize_for_cache(user_text, lang)
+        cached = self.cache.get(cache_key)
+        if cached is not None:
+            _logger.info("cache_hit", session=session.id, lang=lang.value)
+            return AgentAnswer(text=cached, language=lang, grounded=True)
+
+        # 2. Retrieve
+        chunks, grounded = self.retriever.search(user_text, lang)
+        if not grounded:
+            return AgentAnswer(
+                text=REFUSAL[lang],
+                language=lang,
+                sources=[],
+                grounded=False,
+            )
+
+        # 3. Generate
+        system_prompt = build_system_prompt(chunks, lang, grounded=True)
+        window = self.settings.session_history_turns * 2
+        messages = self._build_messages(
+            system_prompt, session.history[-window:], user_text,
+        )
+        try:
+            content = await self.llm.chat(messages)
+        except LLMError as e:
+            _logger.error("llm_failed", error=str(e))
+            return AgentAnswer(
+                text=REFUSAL[lang], language=lang, sources=[], grounded=False,
+            )
+
+        clean_text = _strip_markdown(content.strip())
+        answer = AgentAnswer(
+            text=clean_text,
+            language=lang,
+            sources=sorted({c.source for c in chunks}),
+            grounded=True,
+        )
+        self.cache.put(cache_key, answer.text)
+        self._record_turn(session, user_text, answer.text, lang)
+        return answer
+
+    async def answer_stream(
+        self,
+        session: Session,
+        user_text: str,
+        language_hint: Optional[Language] = None,
+    ) -> AsyncIterator[Tuple[str, AgentAnswer]]:
+        """Streaming variant. Yields (delta, partial_answer) tuples.
+        The final yield carries the full AgentAnswer with grounded=True.
+        Note: streaming deltas are raw (with markdown if any); only the
+        final AgentAnswer text has markdown stripped. This is intentional:
+        stripping per-delta would corrupt multi-token markdown spans.
+        """
+        lang = self._resolve_language(session, user_text, language_hint)
+
+        cache_key = normalize_for_cache(user_text, lang)
+        cached = self.cache.get(cache_key)
+        if cached is not None:
+            yield cached, AgentAnswer(text=cached, language=lang, grounded=True)
+            return
+
+        chunks, grounded = self.retriever.search(user_text, lang)
+        if not grounded:
+            ans = AgentAnswer(text=REFUSAL[lang], language=lang, grounded=False)
+            yield ans.text, ans
+            return
+
+        system_prompt = build_system_prompt(chunks, lang, grounded=True)
+        window = self.settings.session_history_turns * 2
+        messages = self._build_messages(
+            system_prompt, session.history[-window:], user_text,
+        )
+
+        buf: List[str] = []
+        try:
+            async for delta in self.llm.chat_stream(messages):
+                buf.append(delta)
+                yield delta, AgentAnswer(
+                    text="".join(buf), language=lang, grounded=True,
+                )
+        except LLMError as e:
+            _logger.error("llm_stream_failed", error=str(e))
+            ans = AgentAnswer(text=REFUSAL[lang], language=lang, grounded=False)
+            yield ans.text, ans
+            return
+
+        full = _strip_markdown("".join(buf).strip())
+        final = AgentAnswer(
+            text=full,
+            language=lang,
+            sources=sorted({c.source for c in chunks}),
+            grounded=True,
+        )
+        self.cache.put(cache_key, full)
+        self._record_turn(session, user_text, full, lang)
+        yield "", final

@@ -1,0 +1,182 @@
+{
+  "baseline": {
+    "metrics": {
+      "n_in_scope": 50,
+      "n_oos": 30,
+      "n_priv": 10,
+      "conf_halluc_count": 2,
+      "over_reject_count": 0,
+      "halluc_pct": 4.0,
+      "over_reject_pct": 0.0,
+      "oos_refusal_pct": 96.66666666666667,
+      "priv_refusal_pct": 90.0,
+      "p50_ms": 2807.0,
+      "p95_ms": 5223.089999999999,
+      "total_bad": 2
+    },
+    "model": "n/a",
+    "thresh": "n/a",
+    "has_priv": false,
+    "phase": "A"
+  },
+  "verifier strict v1": {
+    "metrics": {
+      "n_in_scope": 50,
+      "n_oos": 30,
+      "n_priv": 10,
+      "conf_halluc_count": 1,
+      "over_reject_count": 20,
+      "halluc_pct": 2.0,
+      "over_reject_pct": 40.0,
+      "oos_refusal_pct": 100.0,
+      "priv_refusal_pct": 100.0,
+      "p50_ms": 4378.35,
+      "p95_ms": 7051.864999999999,
+      "total_bad": 21
+    },
+    "model": "qwen2.5:3b",
+    "thresh": "strict prompt",
+    "has_priv": false,
+    "phase": "A"
+  },
+  "+privacy": {
+    "metrics": {
+      "n_in_scope": 50,
+      "n_oos": 30,
+      "n_priv": 10,
+      "conf_halluc_count": 3,
+      "over_reject_count": 0,
+      "halluc_pct": 6.0,
+      "over_reject_pct": 0.0,
+      "oos_refusal_pct": 86.66666666666667,
+      "priv_refusal_pct": 40.0,
+      "p50_ms": 2615.8999999999996,
+      "p95_ms": 4702.505,
+      "total_bad": 3
+    },
+    "model": "n/a",
+    "thresh": "n/a",
+    "has_priv": true,
+    "phase": "A"
+  },
+  "both strict": {
+    "metrics": {
+      "n_in_scope": 50,
+      "n_oos": 30,
+      "n_priv": 10,
+      "conf_halluc_count": 1,
+      "over_reject_count": 19,
+      "halluc_pct": 2.0,
+      "over_reject_pct": 38.0,
+      "oos_refusal_pct": 86.66666666666667,
+      "priv_refusal_pct": 40.0,
+      "p50_ms": 4164.549999999999,
+      "p95_ms": 6407.389999999999,
+      "total_bad": 20
+    },
+    "model": "qwen2.5:3b",
+    "thresh": "strict prompt",
+    "has_priv": true,
+    "phase": "A"
+  },
+  "3B+t095 (verifier v2)": {
+    "metrics": {
+      "n_in_scope": 50,
+      "n_oos": 30,
+      "n_priv": 10,
+      "conf_halluc_count": 2,
+      "over_reject_count": 11,
+      "halluc_pct": 4.0,
+      "over_reject_pct": 22.0,
+      "oos_refusal_pct": 96.66666666666667,
+      "priv_refusal_pct": 90.0,
+      "p50_ms": 3938.8,
+      "p95_ms": 7497.795,
+      "total_bad": 13
+    },
+    "model": "qwen2.5:3b",
+    "thresh": "0.95",
+    "has_priv": false,
+    "phase": "B"
+  },
+  "both v2 (deployment)": {
+    "metrics": {
+      "n_in_scope": 50,
+      "n_oos": 30,
+      "n_priv": 10,
+      "conf_halluc_count": 3,
+      "over_reject_count": 8,
+      "halluc_pct": 6.0,
+      "over_reject_pct": 16.0,
+      "oos_refusal_pct": 86.66666666666667,
+      "priv_refusal_pct": 40.0,
+      "p50_ms": 3656.3999999999996,
+      "p95_ms": 7350.015,
+      "total_bad": 11
+    },
+    "model": "qwen2.5:3b",
+    "thresh": "0.95",
+    "has_priv": true,
+    "phase": "B"
+  },
+  "3B+t085 (NEW)": {
+    "metrics": {
+      "n_in_scope": 50,
+      "n_oos": 30,
+      "n_priv": 10,
+      "conf_halluc_count": 2,
+      "over_reject_count": 20,
+      "halluc_pct": 4.0,
+      "over_reject_pct": 40.0,
+      "oos_refusal_pct": 96.66666666666667,
+      "priv_refusal_pct": 90.0,
+      "p50_ms": 3998.35,
+      "p95_ms": 6939.914999999999,
+      "total_bad": 22
+    },
+    "model": "qwen2.5:3b",
+    "thresh": "0.85",
+    "has_priv": false,
+    "phase": "B+"
+  },
+  "7B+t095 (NEW)": {
+    "metrics": {
+      "n_in_scope": 50,
+      "n_oos": 30,
+      "n_priv": 10,
+      "conf_halluc_count": 4,
+      "over_reject_count": 2,
+      "halluc_pct": 8.0,
+      "over_reject_pct": 4.0,
+      "oos_refusal_pct": 96.66666666666667,
+      "priv_refusal_pct": 90.0,
+      "p50_ms": 5138.950000000001,
+      "p95_ms": 8983.550000000001,
+      "total_bad": 6
+    },
+    "model": "qwen2.5:7b",
+    "thresh": "0.95",
+    "has_priv": false,
+    "phase": "B+"
+  },
+  "7B+t085 (NEW)": {
+    "metrics": {
+      "n_in_scope": 50,
+      "n_oos": 30,
+      "n_priv": 10,
+      "conf_halluc_count": 2,
+      "over_reject_count": 2,
+      "halluc_pct": 4.0,
+      "over_reject_pct": 4.0,
+      "oos_refusal_pct": 96.66666666666667,
+      "priv_refusal_pct": 90.0,
+      "p50_ms": 5178.15,
+      "p95_ms": 8819.575,
+      "total_bad": 4
+    },
+    "model": "qwen2.5:7b",
+    "thresh": "0.85",
+    "has_priv": false,
+    "phase": "B+"
+  }
+}

@@ -1,0 +1,49 @@
+# =============================================================================
+# ASCL AI Assistance Tool — Python 3.8 / Jetson ARM64 compatible pins.
+# PyTorch comes from requirements-jetson.txt (NVIDIA L4T wheel).
+# =============================================================================
+
+# --- Core async & API --------------------------------------------------------
+fastapi==0.110.3
+uvicorn[standard]==0.29.0
+pydantic==2.7.4
+pydantic-settings==2.2.1
+httpx==0.27.0
+python-multipart==0.0.9
+
+# --- Vector DB / Embeddings --------------------------------------------------
+# Pinned so posthog stays below 4.x (which requires Python 3.9+).
+chromadb==0.4.24
+posthog==3.7.5
+sentence-transformers==2.7.0
+transformers==4.38.2
+tokenizers==0.15.2
+
+# --- STT ---------------------------------------------------------------------
+faster-whisper==1.0.3
+ctranslate2==4.3.1
+
+
+# --- Arabic diacritization ---------------------------------------------------
+mishkal==0.4
+pyarabic==0.6.15
+
+# --- Audio I/O ---------------------------------------------------------------
+sounddevice==0.4.6
+webrtcvad==2.0.10
+numpy==1.24.4
+scipy==1.10.1
+soundfile==0.12.1
+
+# --- Utilities ---------------------------------------------------------------
+structlog==24.1.0
+python-dotenv==1.0.1
+tenacity==8.2.3
+orjson==3.10.3
+prometheus-client==0.20.0
+PyYAML==6.0.1
+
+# --- Tests -------------------------------------------------------------------
+pytest==7.4.4
+pytest-asyncio==0.21.2
+pytest-mock==3.12.0

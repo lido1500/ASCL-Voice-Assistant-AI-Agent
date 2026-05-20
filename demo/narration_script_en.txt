@@ -1,0 +1,100 @@
+# ASCL Demo — English Narration Script
+
+**Target duration:** 60 seconds (~150 words at conversational pace)
+**Voice:** Confident, professional, slightly enthusiastic
+**Music:** Optional soft instrumental, faded out during query/answer playback
+
+---
+
+## Narration with timing markers
+
+### [0:00 - 0:08] Opening
+
+> "This is the ASCL AI Assistance Tool — a fully offline, bilingual voice
+> assistant deployed on an NVIDIA Jetson AGX Orin at Prince Sultan University
+> in Riyadh."
+
+[Visual: Wide shot of the Jetson Orin and kiosk display]
+
+### [0:08 - 0:21] Movement 1 — Bilingual voice answering
+
+> "Visitors can ask about the lab's research, projects, and team — in both
+> English and Arabic. Watch."
+
+[Visual: Visitor asks "What does the ASCL lab focus on?" — system responds with
+a faithful summary]
+
+[3-second pause for the visitor's English query and system response to play
+naturally]
+
+### [0:21 - 0:32] Movement 1 continues — Arabic
+
+> "And the same system handles Arabic queries with native Arabic responses,
+> using the Piper TTS Arabic voice."
+
+[Visual: Visitor asks "من هو قائد المختبر؟" — system responds in Arabic]
+
+[3-second pause for the Arabic query and response]
+
+### [0:32 - 0:45] Movement 2 — Out-of-scope safety
+
+> "When visitors ask about topics outside the lab's knowledge — like the
+> weather — the system refuses safely instead of hallucinating an answer.
+> This is enforced by a calibrated grounding verifier running entirely on the
+> edge device."
+
+[Visual: Visitor asks weather; system refuses politely]
+
+### [0:45 - 0:58] Movement 3 — Privacy
+
+> "And queries that target private information — such as personal addresses
+> or salaries — are caught by a dedicated privacy classifier and refused
+> before reaching the language model."
+
+[Visual: Visitor asks privacy query; system refuses]
+
+### [0:58 - 1:00] Closing
+
+> "ASCL — Prince Sultan University. Research at the edge."
+
+[Visual: Lab logo overlay, fade to black]
+
+---
+
+## Speaker notes
+
+**Pacing:** Read at ~140 words per minute. Emphasize:
+- "fully offline" (no cloud, no data exfiltration)
+- "calibrated grounding verifier" (the paper's central contribution)
+- "edge device" (deployment claim)
+- "research at the edge" (closing tagline)
+
+**Pronunciation:**
+- ASCL = "A-S-C-L" (spell each letter)
+- NVIDIA Jetson = "in-VI-dia JET-son"
+- Piper = "PIE-per" (rhymes with "viper")
+- Riyadh = "ri-YAHD"
+
+**Tone:** Confident but not boastful. Let the system's behavior speak for
+itself. The narration explains what the visitor is seeing rather than making
+strong claims.
+
+**Acknowledgments to include in lower-third graphics (no narration):**
+- Funded by Saudi Research, Development and Innovation Authority (RDIA)
+- ASCL — Automated Systems and Computing Lab, PSU
+- Director: Prof. Ahmad Taher Azar
+- Saudi Patent Application SA 19434
+
+---
+
+## Word count
+
+| Segment | Words | Time |
+|---|---|---|
+| Opening | 26 | 8s |
+| Movement 1 EN | 23 | 13s (incl. system response) |
+| Movement 1 AR | 18 | 11s |
+| Movement 2 (OOS) | 32 | 13s |
+| Movement 3 (privacy) | 27 | 13s |
+| Closing | 7 | 2s |
+| **Total** | **133** | **60s** |

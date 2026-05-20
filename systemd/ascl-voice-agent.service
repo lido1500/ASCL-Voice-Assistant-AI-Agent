@@ -1,0 +1,43 @@
+# =============================================================================
+# ASCL AI Assistance Tool --- systemd unit.
+# Paths are rewritten by scripts/install_jetson.sh via sed.
+# =============================================================================
+[Unit]
+Description=ASCL AI Assistance Tool (bilingual voice agent)
+After=network-online.target sound.target ollama.service
+Wants=network-online.target sound.target
+Requires=ollama.service
+
+[Service]
+Type=simple
+User={{USER}}
+Group=audio
+WorkingDirectory={{APP_DIR}}
+
+Environment="PYTHONUNBUFFERED=1"
+Environment="PYTHONPATH={{APP_DIR}}/src"
+Environment="LD_LIBRARY_PATH={{SQLITE_PREFIX}}/lib"
+EnvironmentFile={{APP_DIR}}/.env
+
+ExecStart={{APP_DIR}}/.venv/bin/python -m ascl.main
+
+Restart=on-failure
+RestartSec=5
+TimeoutStartSec=120
+TimeoutStopSec=30
+
+# Logs -> journald (JSON via structlog)
+StandardOutput=journal
+StandardError=journal
+
+# Hardening (relaxed to permit audio + GPU access)
+NoNewPrivileges=true
+PrivateTmp=yes
+ProtectSystem=full
+ProtectHome=read-only
+
+# Audio + GPU device groups
+SupplementaryGroups=audio video render
+
+[Install]
+WantedBy=multi-user.target

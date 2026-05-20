@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<title>ASCL Assistant</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    margin: 0; padding: 16px;
+    background: #0b1220; color: #e5e7eb;
+    min-height: 100vh;
+  }
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  h1 { font-size: 18px; margin: 0; color: #93c5fd; }
+  .status { font-size: 12px; opacity: 0.7; }
+  .status.ok  { color: #34d399; }
+  .status.bad { color: #f87171; }
+  .log {
+    height: 65vh; overflow-y: auto;
+    background: #0f172a; border: 1px solid #1e293b;
+    border-radius: 12px; padding: 12px;
+  }
+  .msg {
+    padding: 10px 14px; margin: 6px 0;
+    border-radius: 12px; max-width: 85%;
+    line-height: 1.5; white-space: pre-wrap;
+  }
+  .me  { background: #1e3a8a; margin-left: auto; }
+  .bot { background: #1f2937; }
+  .sys { background: transparent; color: #94a3b8; font-style: italic;
+         text-align: center; max-width: 100%; font-size: 13px; }
+  form { display: flex; gap: 8px; margin-top: 12px; }
+  input {
+    flex: 1; padding: 14px; font-size: 16px;
+    border-radius: 10px; border: 1px solid #334155;
+    background: #0f172a; color: #e5e7eb;
+  }
+  input:focus { outline: 2px solid #3b82f6; }
+  button {
+    padding: 0 20px; font-size: 16px;
+    border-radius: 10px; border: 0;
+    background: #2563eb; color: #fff; cursor: pointer;
+  }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+  [dir=rtl] { text-align: right; }
+</style>
+</head>
+<body>
+  <header>
+    <h1>ASCL AI Assistance Tool</h1>
+    <div id="status" class="status">connecting...</div>
+  </header>
+  <div id="log" class="log" aria-live="polite"></div>
+  <form id="f" autocomplete="off">
+    <input id="q" placeholder="Ask about ASCL... / اسأل عن المختبر..." aria-label="Message"/>
+    <button id="send" type="submit">Send</button>
+  </form>
+  <script src="app.js"></script>
+</body>
+</html>

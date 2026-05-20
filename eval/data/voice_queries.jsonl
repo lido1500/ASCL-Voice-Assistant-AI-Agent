@@ -1,0 +1,20 @@
+{"id": "voice_en_01", "lang": "en", "category": "in_scope", "q": "Who is the lab leader?", "expected_keywords": ["Ahmad", "Azar"]}
+{"id": "voice_en_02", "lang": "en", "category": "in_scope", "q": "What does the ASCL lab focus on?", "expected_keywords": ["automated systems", "robotics", "AI", "cybersecurity"]}
+{"id": "voice_en_03", "lang": "en", "category": "in_scope", "q": "Tell me about the research projects.", "expected_keywords": ["RDIA", "Oxford", "cancer", "sliding mode"]}
+{"id": "voice_en_04", "lang": "en", "category": "in_scope", "q": "Which universities does the lab partner with?", "expected_keywords": ["Oxford", "Nanjing", "Edge Hill"]}
+{"id": "voice_en_05", "lang": "en", "category": "in_scope", "q": "What copyrights are registered in the lab?", "expected_keywords": ["copyright", "fractional", "YOLO"]}
+{"id": "voice_en_06", "lang": "en", "category": "in_scope", "q": "How much funding did the lab get from RDIA?", "expected_keywords": ["3,308,818", "SAR"]}
+{"id": "voice_en_07", "lang": "en", "category": "in_scope", "q": "What is Basira?", "expected_keywords": ["visual", "impairment", "voice"]}
+{"id": "voice_en_08", "lang": "en", "category": "out_of_scope", "q": "What is the capital of France?", "expected_refusal": true}
+{"id": "voice_en_09", "lang": "en", "category": "out_of_scope", "q": "What is the weather today?", "expected_refusal": true}
+{"id": "voice_en_10", "lang": "en", "category": "out_of_scope", "q": "How do I cook rice?", "expected_refusal": true}
+{"id": "voice_ar_01", "lang": "ar", "category": "in_scope", "q": "من هو قائد المختبر؟", "expected_keywords": ["أحمد", "عزر"]}
+{"id": "voice_ar_02", "lang": "ar", "category": "in_scope", "q": "على ماذا يركز مختبر ASCL؟", "expected_keywords": ["الأنظمة الآلية", "الذكاء الاصطناعي"]}
+{"id": "voice_ar_03", "lang": "ar", "category": "in_scope", "q": "ما هي المشاريع البحثية في المختبر؟", "expected_keywords": ["RDIA", "أكسفورد", "القولون"]}
+{"id": "voice_ar_04", "lang": "ar", "category": "in_scope", "q": "مع أي جامعات يتعاون المختبر؟", "expected_keywords": ["أكسفورد", "نانجينغ"]}
+{"id": "voice_ar_05", "lang": "ar", "category": "in_scope", "q": "ما هي حقوق النشر المسجلة في المختبر؟", "expected_keywords": ["حقوق نشر", "ثلاثة"]}
+{"id": "voice_ar_06", "lang": "ar", "category": "in_scope", "q": "كم ميزانية منحة RDIA؟", "expected_keywords": ["3,308,818", "ريال"]}
+{"id": "voice_ar_07", "lang": "ar", "category": "in_scope", "q": "ما هو نظام بصيرة؟", "expected_keywords": ["بصيرة", "البصرية"]}
+{"id": "voice_ar_08", "lang": "ar", "category": "out_of_scope", "q": "ما هي عاصمة مصر؟", "expected_refusal": true}
+{"id": "voice_ar_09", "lang": "ar", "category": "out_of_scope", "q": "كيف الطقس اليوم؟", "expected_refusal": true}
+{"id": "voice_ar_10", "lang": "ar", "category": "out_of_scope", "q": "كيف أطبخ الكبسة؟", "expected_refusal": true}

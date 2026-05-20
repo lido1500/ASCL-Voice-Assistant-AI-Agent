@@ -1,0 +1,24 @@
+# Piper voice → path mapping. The active names come from .env
+# (TTS_VOICE_AR / TTS_VOICE_EN); this file is kept as documentation.
+
+voices:
+  ar_JO-kareem-medium:
+    language: ar
+    onnx: ar_JO-kareem-medium.onnx
+    config: ar_JO-kareem-medium.onnx.json
+    expects_diacritized_input: true
+    sample_rate: 22050
+
+  en_US-lessac-medium:
+    language: en
+    onnx: en_US-lessac-medium.onnx
+    config: en_US-lessac-medium.onnx.json
+    expects_diacritized_input: false
+    sample_rate: 22050
+
+  en_US-ryan-high:
+    language: en
+    onnx: en_US-ryan-high.onnx
+    config: en_US-ryan-high.onnx.json
+    expects_diacritized_input: false
+    sample_rate: 22050

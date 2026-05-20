@@ -1,0 +1,25 @@
+ASCL AI Assistance Tool
+Copyright (c) 2026 Prince Sultan University — ASCL
+
+Permission is hereby granted, free of charge, to members of Prince Sultan
+University and authorized ASCL collaborators, to use, copy, and modify
+this software for internal research, teaching, and demonstration purposes.
+
+Third-party components retain their own licenses:
+
+- Qwen3-8B (Alibaba / Tongyi Qwen): Apache License 2.0
+- Gemma 4 (Google DeepMind): Gemma Terms of Use
+- BAAI/bge-m3 (BAAI): MIT License
+- faster-whisper (SYSTRAN): MIT License
+- Piper (rhasspy): MIT License
+- ChromaDB: Apache License 2.0
+- FastAPI / Starlette / Uvicorn: MIT License
+
+Ollama models must be obtained through the Ollama runtime, which will
+fetch and cache the model weights subject to each model's license.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY ARISING FROM THE USE OF THIS SOFTWARE.

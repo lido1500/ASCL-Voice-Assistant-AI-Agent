@@ -1,0 +1,28 @@
+# Reference only — the active logging configuration is built in
+# src/ascl/logging_setup.py from ASCL_LOG_LEVEL and ASCL_ENV.
+version: 1
+disable_existing_loggers: false
+
+formatters:
+  console:
+    format: "%(asctime)s %(levelname)s %(name)s: %(message)s"
+  json:
+    format: "%(message)s"
+
+handlers:
+  stdout:
+    class: logging.StreamHandler
+    stream: ext://sys.stdout
+    formatter: json
+
+root:
+  level: INFO
+  handlers: [stdout]
+
+loggers:
+  uvicorn.access:
+    level: WARNING
+  httpx:
+    level: WARNING
+  chromadb:
+    level: WARNING

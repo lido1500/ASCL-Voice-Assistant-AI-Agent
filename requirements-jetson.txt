@@ -1,0 +1,22 @@
+# =============================================================================
+# Jetson-specific overrides. These packages MUST be installed separately
+# from the NVIDIA-hosted wheels / custom builds; pip cannot resolve them.
+# =============================================================================
+#
+# 1) PyTorch 2.0.0 for JetPack 5.1.2 (L4T 35.3), Python 3.8, aarch64:
+#    URL (NVIDIA Jetson Zoo, documented for JP5.1.2):
+#      https://developer.download.nvidia.com/compute/redist/jp/v512/pytorch/torch-2.0.0+nv23.05-cp38-cp38-linux_aarch64.whl
+#    Install:
+#      pip install --no-cache-dir \
+#        "https://developer.download.nvidia.com/compute/redist/jp/v512/pytorch/torch-2.0.0+nv23.05-cp38-cp38-linux_aarch64.whl"
+#
+# 2) torchvision matching torch 2.0.0 for JP5.1 (community build):
+#    Typically built from source against the installed torch; see
+#    https://forums.developer.nvidia.com/t/pytorch-for-jetson
+#
+# 3) onnxruntime-gpu for Jetson (optional, used by some audio helpers):
+#    Prefer onnxruntime-gpu wheels from jetson-ai-lab or build from source.
+#
+# 4) bitsandbytes is NOT used (not ARM64 compatible at the time of writing).
+#
+# scripts/install_jetson.sh performs step 1 automatically.
