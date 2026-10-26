@@ -162,10 +162,10 @@ The robot has one microphone, so one mode owns it at a time. Switch with `ENABLE
 
 ## Versions
 
-| Tag | Description |
+| Version | Description |
 |---|---|
-| `v1.0.0-paper` | Exact code that produced the numbers in the paper |
-| `v1.1.0` | Deployed system: adds the kiosk UI, browser voice, spoken greeting and source preview; documentation and operations tooling |
+| `paper-v1.0.0` (branch) | Exact code that produced the numbers in the paper — frozen |
+| `v1.1.0` (this release) | Deployed system: adds the kiosk UI, browser voice, spoken greeting and source preview; documentation and operations tooling |
 
 See [CHANGELOG.md](CHANGELOG.md).
 

@@ -2,7 +2,7 @@
 
 How to re-verify, and if needed re-run, the experiments reported in the paper.
 
-> The exact code that produced the paper's numbers is tagged **`v1.0.0-paper`**. `v1.1.0` adds the kiosk/browser-voice layer, which does not change any reported number (the evaluation drives `/v1/chat`). To reproduce byte-for-byte: `git checkout v1.0.0-paper`.
+> The exact code that produced the paper's numbers is frozen on branch **`paper-v1.0.0`**. `v1.1.0` adds the kiosk/browser-voice layer, which does not change any reported number (the evaluation drives `/v1/chat`). To reproduce byte-for-byte: `git checkout paper-v1.0.0`.
 
 ## What is archived
 

@@ -9,7 +9,7 @@ Guidelines for ASCL members and authorised collaborators working on this private
 | `main` | What runs on the lab Jetson. Protected: changes arrive by pull request |
 | `feature/<topic>`, `fix/<topic>` | Work branches |
 | `release/vX.Y.Z` | Release preparation |
-| `v1.0.0-paper` | Frozen code behind the paper's numbers — never move this tag |
+| `paper-v1.0.0` | Frozen code behind the paper's numbers — never commit to this branch |
 
 Versions follow [Semantic Versioning](https://semver.org/); record every change in [CHANGELOG.md](CHANGELOG.md).
 

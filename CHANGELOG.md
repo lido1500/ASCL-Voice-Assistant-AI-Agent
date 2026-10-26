@@ -42,11 +42,11 @@ and `data/` is byte-identical to the device.
 
 ### Removed
 - `patent/` drafts, `PROJECT_STRUCTURE.txt` (stale listing), `clean_root.sh`,
-  stray `gitignore` file. They remain available at tag `v1.0.0-paper`.
+  stray `gitignore` file. They remain available on branch `paper-v1.0.0`.
 
 ## 1.0.0-paper — 2026-05-20
 
-Code that produced the numbers reported in the paper (tag `v1.0.0-paper`).
+Code that produced the numbers reported in the paper (frozen on branch `paper-v1.0.0`).
 
 ### 1.0.0 — Initial deliverable (history)
 
