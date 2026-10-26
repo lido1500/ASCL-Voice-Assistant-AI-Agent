@@ -14,13 +14,16 @@ env/
 
 # Environment
 .env
-.env.local
+.env.*
+!.env.example
+*.private
 
 # Project data
 data/chroma/
 data/audio_cache/
 logs/
 *.log
+!eval/results/**/*.log
 
 # OS / editors
 .DS_Store
@@ -44,3 +47,10 @@ piper/
 models/
 *.onnx
 *.onnx.json
+
+# Backups and archives
+*.bak
+*.pre_*
+*.phase_*
+*.tar.gz
+*.7z

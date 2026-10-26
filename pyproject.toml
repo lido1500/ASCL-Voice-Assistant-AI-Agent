@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ascl-voice-agent"
-version = "1.0.0"
+version = "1.1.0"
 description = "ASCL AI Assistance Tool — bilingual voice agent for Jetson AGX Orin"
 readme = "README.md"
 requires-python = ">=3.8,<3.11"

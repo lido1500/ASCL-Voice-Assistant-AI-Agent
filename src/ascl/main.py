@@ -69,15 +69,42 @@ async def amain() -> None:
     voice = None
     voice_task = None
     sessions = SessionStore()
+    stt = None
+    tts = None
+
+    # Load STT/TTS singletons whenever the API is enabled so /v1/voice
+    # works even when the native voice loop is disabled (chat-voice path).
+    if settings.enable_api:
+        _stdout_ts("api: loading STT (Whisper) for chat-voice...")
+        from .audio.stt import get_stt  # noqa: E402
+        stt = get_stt()
+        _stdout_ts("api: loading TTS (Piper) for chat-voice...")
+        from .audio.tts import get_piper_tts  # noqa: E402
+        tts = get_piper_tts()
+        # Pre-warm Whisper: the first transcribe() call can take 5-15s on
+        # cold start. Run a 1-second silent buffer through it now so the
+        # first real browser request doesn't pay that cost.
+        _stdout_ts("api: pre-warming Whisper with silent buffer...")
+        try:
+            import numpy as np  # noqa: E402
+            silent = np.zeros(16000, dtype=np.float32)
+            await stt.transcribe(silent)
+            _stdout_ts("api: Whisper pre-warmed, ready for chat-voice")
+        except Exception as _e:
+            _stdout_ts(f"api: pre-warm failed (non-fatal): {_e}")
 
     if settings.enable_voice_loop:
         _stdout_ts("voice: instantiating TTS/STT/mic/speaker...")
         from .audio.mic import MicStream  # noqa: E402
         from .audio.speaker import SpeakerSink  # noqa: E402
-        from .audio.stt import get_stt  # noqa: E402
-        from .audio.tts import get_piper_tts  # noqa: E402
-        stt = get_stt()
-        tts = get_piper_tts()
+        # stt/tts were loaded above for chat-voice; reuse them here
+        # to avoid double-instantiating the Whisper / Piper singletons.
+        if stt is None:
+            from .audio.stt import get_stt  # noqa: E402
+            stt = get_stt()
+        if tts is None:
+            from .audio.tts import get_piper_tts  # noqa: E402
+            tts = get_piper_tts()
         mic = MicStream()
         speaker = SpeakerSink()
         keyboard = KeyboardFallback(speaker, tts, agent, sessions)
@@ -92,7 +119,7 @@ async def amain() -> None:
     if settings.enable_api:
         _stdout_ts(f"api: building FastAPI app on "
                    f"{settings.host}:{settings.port}")
-        app = create_app(agent, sessions)
+        app = create_app(agent, sessions, stt=stt, tts=tts)
         config = uvicorn.Config(
             app, host=settings.host, port=settings.port,
             log_level=settings.log_level.lower(),

@@ -20,6 +20,26 @@ from ..exceptions import STTError
 from ..logging_setup import get_logger
 from ..settings import get_settings
 
+# --- ascl-voice-polish: safe peak helper for short / empty buffers --------
+def _safe_max(arr, default=0.0):
+    """Return max(arr) or `default` for empty inputs.
+
+    The native voice loop occasionally yields very short audio buffers
+    (< 1 sample) when the mic detects a glitch. Plain `max()` raises
+    `ValueError: max() arg is an empty sequence` on those — this helper
+    returns 0.0 instead so STT can gracefully report silence.
+    """
+    try:
+        if hasattr(arr, "size") and arr.size == 0:
+            return default
+        if hasattr(arr, "__len__") and len(arr) == 0:
+            return default
+        return max(arr) if not hasattr(arr, "max") else float(arr.max())
+    except (ValueError, TypeError):
+        return default
+# --- end ascl-voice-polish ------------------------------------------------
+
+
 _logger = get_logger(__name__)
 
 # RMS below this = silence; don't even call Whisper.
@@ -55,7 +75,7 @@ class WhisperSTT:
     def _transcribe_sync(self, audio: np.ndarray
                          ) -> Tuple[str, Optional[str], float]:
         rms = float(np.sqrt(np.mean(audio ** 2)))
-        peak = float(np.abs(audio).max())
+        peak = float(_safe_max(np.abs(audio)))
         if rms < _MIN_RMS_ENERGY or peak < _MIN_PEAK:
             _logger.info("stt_skipped_silence", rms=round(rms, 4),
                          peak=round(peak, 3))

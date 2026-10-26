@@ -1,66 +1,1600 @@
-<!doctype html>
-<html lang="en">
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
 <head>
-<meta charset="utf-8"/>
-<title>ASCL Assistant</title>
-<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a3d62">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>ASCL · AI Assistance Tool</title>
+<link rel="icon" type="image/png" href="ascl_logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-  :root { color-scheme: dark; }
-  * { box-sizing: border-box; }
-  body {
-    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-    margin: 0; padding: 16px;
-    background: #0b1220; color: #e5e7eb;
-    min-height: 100vh;
+/* ============================================================================
+ * ASCL Kiosk GUI v3 — Industry Grade
+ * Self-contained CSS. No CDN dependencies beyond Google Fonts.
+ * Color system: PSU navy + gold (institutional) + edge-AI accent green.
+ * ============================================================================ */
+
+:root {
+  /* Brand */
+  --psu-navy:      #0a3d62;
+  --psu-navy-2:    #103e6b;
+  --psu-gold:      #c8a951;
+  --psu-gold-2:    #d6b96a;
+  --ascl-red:      #92242b;
+  --ascl-blue:     #5b78a8;
+  --accent:        #2dd4bf;
+  --accent-2:      #06b6d4;
+  --accent-3:      #00d97e;
+  --warn:          #f59e0b;
+  --error:         #ef4444;
+
+  /* Surfaces — Dark theme */
+  --bg-0:          #060912;
+  --bg-1:          #0a0e15;
+  --bg-2:          #131a26;
+  --bg-3:          #1c2536;
+  --bg-glass:      rgba(20, 28, 45, 0.72);
+  --bg-elev:       rgba(28, 37, 54, 0.8);
+
+  --border-1:      rgba(148, 163, 184, 0.08);
+  --border-2:      rgba(148, 163, 184, 0.16);
+  --border-3:      rgba(148, 163, 184, 0.28);
+
+  --text-1:        #e6edf7;
+  --text-2:        #b6c3d4;
+  --text-3:        #7a899e;
+
+  --logo-card-bg:  #ffffff;
+
+  /* Typography */
+  --font-en:       'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-ar:       'IBM Plex Sans Arabic', 'Tajawal', 'Segoe UI', sans-serif;
+  --font-mono:     'JetBrains Mono', 'SF Mono', Consolas, monospace;
+
+  /* Layout */
+  --r-sm: 6px;
+  --r-md: 10px;
+  --r-lg: 16px;
+  --r-xl: 22px;
+  --r-pill: 999px;
+
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --sp-7: 48px;
+  --sp-8: 64px;
+
+  --elev-1: 0 1px 2px rgba(0,0,0,.18);
+  --elev-2: 0 4px 12px rgba(0,0,0,.22);
+  --elev-3: 0 12px 28px rgba(0,0,0,.32);
+  --elev-modal: 0 24px 60px rgba(0,0,0,.55);
+
+  --t-fast: 120ms;
+  --t-base: 220ms;
+  --t-slow: 380ms;
+  --ease: cubic-bezier(.4,.0,.2,1);
+}
+
+[data-theme="light"] {
+  --bg-0:          #f6f8fc;
+  --bg-1:          #ffffff;
+  --bg-2:          #f8fafc;
+  --bg-3:          #eef2f8;
+  --bg-glass:      rgba(255,255,255,0.86);
+  --bg-elev:       rgba(255,255,255,0.95);
+  --border-1:      rgba(15, 23, 42, 0.06);
+  --border-2:      rgba(15, 23, 42, 0.12);
+  --border-3:      rgba(15, 23, 42, 0.20);
+  --text-1:        #0f172a;
+  --text-2:        #334155;
+  --text-3:        #64748b;
+}
+
+* { box-sizing: border-box; }
+*::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; }
+
+body {
+  font-family: var(--font-en);
+  background: var(--bg-0);
+  color: var(--text-1);
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  display: flex; flex-direction: column;
+  position: relative;
+}
+
+[dir="rtl"], [dir="rtl"] * { font-family: var(--font-ar); }
+[dir="rtl"] body { font-family: var(--font-ar); }
+
+button {
+  background: none; border: 0; padding: 0; margin: 0;
+  cursor: pointer; font: inherit; color: inherit;
+}
+button:focus-visible, input:focus-visible, a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px; border-radius: 4px;
+}
+input { font: inherit; color: inherit; }
+a { color: var(--accent-2); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: var(--border-3); border-radius: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+
+/* Background animated glow */
+body::before {
+  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  background:
+    radial-gradient(60% 50% at 18% 22%, rgba(45,212,191,.07), transparent 70%),
+    radial-gradient(55% 60% at 85% 88%, rgba(10,61,98,.10), transparent 70%);
+  animation: glowDrift 32s ease-in-out infinite alternate;
+}
+[data-theme="light"] body::before {
+  background:
+    radial-gradient(60% 50% at 18% 22%, rgba(10,61,98,.05), transparent 70%),
+    radial-gradient(55% 60% at 85% 88%, rgba(200,169,81,.04), transparent 70%);
+}
+@keyframes glowDrift {
+  0%   { transform: translate3d(0,0,0)   scale(1); }
+  100% { transform: translate3d(-3%,2%,0) scale(1.06); }
+}
+
+/* ============================================================================
+ * 1. HEADER
+ * ============================================================================ */
+.header {
+  position: relative; z-index: 5;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: var(--sp-3) var(--sp-5);
+  background: var(--bg-glass);
+  backdrop-filter: saturate(150%) blur(14px);
+  -webkit-backdrop-filter: saturate(150%) blur(14px);
+  border-bottom: 1px solid var(--border-2);
+  gap: var(--sp-4);
+}
+.brand {
+  display: flex; align-items: center; gap: var(--sp-3);
+  cursor: pointer;
+  padding: var(--sp-1) var(--sp-2);
+  border-radius: var(--r-md);
+  transition: background var(--t-fast) var(--ease);
+}
+.brand:hover { background: var(--border-1); }
+.brand-logo {
+  width: 56px; height: 56px;
+  background: var(--logo-card-bg);
+  border-radius: 50%;
+  display: grid; place-items: center;
+  border: 2px solid var(--border-2);
+  flex-shrink: 0;
+  box-shadow: var(--elev-1);
+}
+.brand-logo img {
+  width: 50px; height: 50px; object-fit: contain;
+  border-radius: 50%;
+}
+.brand-text { display: flex; flex-direction: column; gap: 2px; line-height: 1.1; }
+.brand-name {
+  font-weight: 800; font-size: 22px; letter-spacing: -0.02em;
+  color: var(--text-1);
+}
+.brand-sub {
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text-3);
+  font-weight: 500;
+}
+
+.header-right {
+  display: flex; align-items: center; gap: var(--sp-3);
+}
+
+.status-pill {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 6px 14px;
+  border-radius: var(--r-pill);
+  background: var(--bg-2);
+  border: 1px solid var(--border-2);
+  font-size: 12px; font-weight: 500;
+  font-family: var(--font-mono);
+  color: var(--text-2);
+  user-select: none;
+}
+.status-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--text-3);
+  box-shadow: 0 0 0 0 transparent;
+  transition: background var(--t-base) var(--ease), box-shadow var(--t-base) var(--ease);
+}
+.status-pill[data-state="connecting"] .status-dot {
+  background: var(--warn);
+  animation: pulseDot 1.4s ease-in-out infinite;
+}
+.status-pill[data-state="ready"] .status-dot {
+  background: var(--accent-3);
+  box-shadow: 0 0 0 4px rgba(0,217,126,.18);
+}
+.status-pill[data-state="error"] .status-dot {
+  background: var(--error);
+}
+@keyframes pulseDot {
+  0%,100% { opacity: .35; transform: scale(.85); }
+  50%     { opacity: 1;   transform: scale(1); }
+}
+
+.lang-group {
+  display: inline-flex;
+  background: var(--bg-2);
+  border: 1px solid var(--border-2);
+  border-radius: var(--r-pill);
+  padding: 3px;
+}
+.lang-opt {
+  padding: 6px 14px;
+  border-radius: var(--r-pill);
+  font-size: 13px; font-weight: 600;
+  color: var(--text-3);
+  transition: all var(--t-fast) var(--ease);
+  white-space: nowrap;
+}
+.lang-opt:hover { color: var(--text-1); }
+.lang-opt.is-active {
+  background: var(--accent);
+  color: #04140a;
+}
+
+.icon-btn {
+  width: 38px; height: 38px;
+  display: grid; place-items: center;
+  border-radius: var(--r-md);
+  color: var(--text-2);
+  transition: all var(--t-fast) var(--ease);
+}
+.icon-btn:hover {
+  background: var(--border-1);
+  color: var(--text-1);
+}
+.icon-btn svg { width: 18px; height: 18px; stroke: currentColor; }
+[data-theme="dark"]  .icon-btn .ic-sun  { display: none; }
+[data-theme="dark"]  .icon-btn .ic-moon { display: block; }
+[data-theme="light"] .icon-btn .ic-sun  { display: block; }
+[data-theme="light"] .icon-btn .ic-moon { display: none; }
+
+/* ============================================================================
+ * 2. MAIN — Landing + Conversation
+ * ============================================================================ */
+.main {
+  flex: 1; min-height: 0;
+  display: flex; flex-direction: column;
+  position: relative; z-index: 1;
+  overflow: hidden;
+}
+
+.landing {
+  flex: 1; display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: var(--sp-4) var(--sp-5);
+  overflow-y: auto;
+}
+
+.welcome {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: var(--sp-6);
+  max-width: 1100px; width: 100%;
+  margin-bottom: var(--sp-5);
+}
+[data-lang="en"] .welcome-col[data-lang="ar"] { display: none; }
+[data-lang="ar"] .welcome-col[data-lang="en"] { display: none; }
+[data-lang="en"] .welcome,
+[data-lang="ar"] .welcome { grid-template-columns: 1fr; max-width: 720px; }
+
+.welcome-col[data-lang="ar"] { direction: rtl; text-align: center; }
+.welcome-col[data-lang="en"] { text-align: center; }
+
+.welcome-title {
+  font-size: clamp(26px, 3.4vw, 40px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin: 0 0 var(--sp-2) 0;
+  background: linear-gradient(135deg, var(--accent), var(--accent-3));
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.welcome-col[data-lang="ar"] .welcome-title {
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.welcome-body {
+  font-size: clamp(13px, 1.1vw, 15px);
+  color: var(--text-2);
+  line-height: 1.6;
+  margin: 0;
+  max-width: 460px;
+  margin-inline: auto;
+}
+
+/* Big mic CTA */
+.mic-cta {
+  position: relative;
+  width: 168px; height: 168px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, var(--accent), var(--accent-3) 70%, var(--accent-2));
+  display: grid; place-items: center;
+  color: #04140a;
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: transform var(--t-base) var(--ease), box-shadow var(--t-base) var(--ease);
+  box-shadow:
+    0 0 0 0 rgba(45, 212, 191, 0.35),
+    0 8px 32px rgba(45, 212, 191, 0.20),
+    var(--elev-2);
+  margin-bottom: var(--sp-5);
+}
+.mic-cta:hover {
+  transform: scale(1.04);
+  box-shadow:
+    0 0 0 12px rgba(45, 212, 191, 0.12),
+    0 12px 40px rgba(45, 212, 191, 0.30),
+    var(--elev-3);
+}
+.mic-cta::before, .mic-cta::after {
+  content: ""; position: absolute; inset: -8px;
+  border: 2px solid var(--accent);
+  border-radius: 50%; opacity: 0;
+  animation: micPulse 2.6s ease-out infinite;
+}
+.mic-cta::after { animation-delay: 1.3s; }
+@keyframes micPulse {
+  0%   { opacity: .55; transform: scale(.96); }
+  100% { opacity: 0;   transform: scale(1.35); }
+}
+.mic-cta-inner {
+  display: flex; flex-direction: column; align-items: center;
+  gap: var(--sp-2);
+}
+.mic-cta-inner svg { width: 36px; height: 36px; }
+.mic-cta-cap {
+  display: flex; flex-direction: column; align-items: center;
+  font-size: 11px; line-height: 1.4;
+}
+.mic-cta-cap .cap-ar { font-size: 12px; font-family: var(--font-ar); }
+[data-lang="en"] .mic-cta-cap .cap-ar { display: none; }
+[data-lang="ar"] .mic-cta-cap .cap-en { display: none; }
+.mic-cta.is-recording {
+  background: radial-gradient(circle at 30% 30%, #ff6b6b, #c92a2a);
+  animation: recordPulse 1.5s ease-in-out infinite;
+}
+@keyframes recordPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(239,68,68,.6), var(--elev-2); }
+  50%      { box-shadow: 0 0 0 16px rgba(239,68,68,0), var(--elev-2); }
+}
+
+/* Starter chips */
+.chips-section {
+  width: 100%; max-width: 1100px;
+}
+.chips-title {
+  display: flex; align-items: center; justify-content: center;
+  gap: var(--sp-3);
+  font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--text-3); font-weight: 600;
+  margin-bottom: var(--sp-3);
+}
+.chips-title::before, .chips-title::after {
+  content: ""; flex: 1; height: 1px; max-width: 120px;
+  background: linear-gradient(to right, transparent, var(--border-2), transparent);
+}
+.chips {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: var(--sp-3);
+}
+.chip {
+  display: flex; align-items: center; gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+  background: var(--bg-2);
+  border: 1px solid var(--border-2);
+  border-radius: var(--r-md);
+  color: var(--text-1);
+  font-size: 14px; font-weight: 500;
+  text-align: start;
+  transition: all var(--t-fast) var(--ease);
+  cursor: pointer;
+}
+.chip:hover {
+  background: var(--bg-3);
+  border-color: var(--accent);
+  transform: translateY(-2px);
+  box-shadow: var(--elev-1);
+}
+.chip-icon { font-size: 18px; flex-shrink: 0; }
+.chip[data-lang="ar"] {
+  direction: rtl;
+  font-family: var(--font-ar);
+}
+[data-lang="en"] .chip[data-lang="ar"] { display: none; }
+[data-lang="ar"] .chip[data-lang="en"] { display: none; }
+[data-lang="en"] .chips,
+[data-lang="ar"] .chips { grid-template-columns: 1fr 1fr 1fr; }
+
+/* Conversation surface */
+.conversation {
+  flex: 1; min-height: 0;
+  overflow-y: auto;
+  padding: var(--sp-5);
+  display: flex; flex-direction: column;
+  gap: var(--sp-4);
+}
+.msg {
+  max-width: 760px; width: fit-content;
+  display: flex; gap: var(--sp-3);
+  align-items: flex-start;
+  animation: msgIn 280ms var(--ease);
+}
+@keyframes msgIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.msg.is-user {
+  margin-inline-start: auto;
+  flex-direction: row-reverse;
+}
+[dir="rtl"] .msg.is-user { margin-inline-start: auto; }
+
+.msg-avatar {
+  flex-shrink: 0;
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  display: grid; place-items: center;
+  font-size: 11px; font-weight: 700;
+  color: #04140a;
+}
+.msg.is-user .msg-avatar { background: var(--accent); }
+.msg.is-bot  .msg-avatar { background: var(--bg-3); color: var(--accent); border: 1px solid var(--border-3); }
+.msg.is-bot  .msg-avatar svg { width: 16px; height: 16px; }
+
+.msg-content { display: flex; flex-direction: column; gap: var(--sp-2); }
+.msg-bubble {
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--r-md);
+  font-size: 15px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+}
+.msg.is-user .msg-bubble {
+  background: var(--accent);
+  color: #04140a;
+  border-bottom-inline-end-radius: var(--sp-1);
+}
+.msg.is-bot .msg-bubble {
+  background: var(--bg-2);
+  border: 1px solid var(--border-2);
+  border-bottom-inline-start-radius: var(--sp-1);
+}
+.msg.is-bot.is-typing .msg-bubble {
+  display: inline-flex; gap: 6px; padding: 14px 16px;
+}
+.typing-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--text-3);
+  animation: typingDot 1.2s ease-in-out infinite;
+}
+.typing-dot:nth-child(2) { animation-delay: 0.18s; }
+.typing-dot:nth-child(3) { animation-delay: 0.36s; }
+@keyframes typingDot {
+  0%, 80%, 100% { transform: scale(0.7); opacity: 0.5; }
+  40%           { transform: scale(1.0); opacity: 1.0; }
+}
+
+.msg-meta {
+  display: flex; gap: var(--sp-2); flex-wrap: wrap;
+  align-items: center;
+  font-size: 12px;
+}
+.badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 3px 10px;
+  border-radius: var(--r-pill);
+  font-size: 11px; font-weight: 600;
+  font-family: var(--font-mono);
+  border: 1px solid;
+}
+.badge::before {
+  content: ""; width: 6px; height: 6px; border-radius: 50%;
+  background: currentColor;
+}
+.badge-grounded { color: var(--accent-3); border-color: rgba(0,217,126,.4); background: rgba(0,217,126,.08); }
+.badge-cached   { color: var(--accent-2); border-color: rgba(6,182,212,.4); background: rgba(6,182,212,.08); }
+.badge-unknown  { color: var(--warn);     border-color: rgba(245,158,11,.4); background: rgba(245,158,11,.08); }
+.badge-rejected { color: var(--error);    border-color: rgba(239,68,68,.4); background: rgba(239,68,68,.08); }
+
+.cite-pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 3px 10px;
+  background: var(--bg-2);
+  border: 1px solid var(--border-2);
+  border-radius: var(--r-pill);
+  font-size: 11px;
+  color: var(--text-2);
+  font-family: var(--font-mono);
+}
+.cite-pill svg { width: 11px; height: 11px; }
+
+.latency-pill {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-3);
+  padding: 3px 8px;
+  background: var(--bg-2);
+  border: 1px solid var(--border-2);
+  border-radius: var(--r-pill);
+}
+
+/* ============================================================================
+ * 3. COMPOSER + FOOTER
+ * ============================================================================ */
+.composer-area {
+  position: relative; z-index: 5;
+  background: var(--bg-glass);
+  backdrop-filter: saturate(150%) blur(14px);
+  -webkit-backdrop-filter: saturate(150%) blur(14px);
+  border-top: 1px solid var(--border-2);
+  padding: var(--sp-3) var(--sp-5);
+}
+.composer {
+  display: flex; align-items: center; gap: var(--sp-2);
+  background: var(--bg-2);
+  border: 1px solid var(--border-2);
+  border-radius: var(--r-pill);
+  padding: 6px;
+  max-width: 1100px; margin: 0 auto;
+  transition: border-color var(--t-fast) var(--ease);
+}
+.composer:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(45,212,191,.12);
+}
+.composer-mic, .composer-send {
+  width: 42px; height: 42px;
+  border-radius: 50%;
+  display: grid; place-items: center;
+  flex-shrink: 0;
+  transition: all var(--t-fast) var(--ease);
+}
+.composer-mic { background: var(--bg-3); color: var(--text-2); }
+.composer-mic:hover { background: var(--border-2); color: var(--text-1); }
+.composer-mic.is-recording { background: var(--error); color: #fff; }
+.composer-mic svg { width: 18px; height: 18px; }
+.composer-send { background: var(--accent); color: #04140a; }
+.composer-send:hover { background: var(--accent-3); transform: scale(1.05); }
+.composer-send:disabled { opacity: 0.4; cursor: not-allowed; }
+.composer-send svg { width: 18px; height: 18px; }
+[dir="rtl"] .composer-send svg { transform: scaleX(-1); }
+.composer-input {
+  flex: 1; min-width: 0;
+  background: transparent; border: 0;
+  padding: 0 var(--sp-3);
+  font-size: 15px;
+  color: var(--text-1);
+}
+.composer-input::placeholder { color: var(--text-3); }
+
+.footer {
+  display: flex; align-items: center; justify-content: center;
+  gap: var(--sp-3);
+  padding: var(--sp-2) var(--sp-5) var(--sp-3);
+  font-size: 11px;
+  color: var(--text-3);
+  flex-wrap: wrap;
+}
+.footer-logo {
+  width: 36px; height: 36px;
+  background: var(--logo-card-bg);
+  border-radius: 50%;
+  display: grid; place-items: center;
+  border: 1px solid var(--border-2);
+  flex-shrink: 0;
+  box-shadow: var(--elev-1);
+}
+.footer-logo img {
+  width: 30px; height: 30px;
+  object-fit: contain; border-radius: 50%;
+}
+.footer-text {
+  font-size: 12px; font-weight: 500;
+  color: var(--text-2);
+  letter-spacing: 0.02em;
+  text-align: center;
+}
+.footer-sep { color: var(--text-3); opacity: 0.6; }
+
+/* ============================================================================
+ * 4. MODALS
+ * ============================================================================ */
+.modal-backdrop {
+  position: fixed; inset: 0; z-index: 100;
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(6px);
+  display: grid; place-items: center;
+  padding: var(--sp-5);
+  animation: fadeIn 200ms var(--ease);
+}
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+.modal-backdrop[hidden] { display: none; }
+
+.modal {
+  background: var(--bg-1);
+  border: 1px solid var(--border-2);
+  border-radius: var(--r-xl);
+  padding: var(--sp-6);
+  max-width: 600px; width: 100%;
+  max-height: 90vh; overflow-y: auto;
+  position: relative;
+  box-shadow: var(--elev-modal);
+  animation: modalIn 280ms var(--ease);
+}
+@keyframes modalIn {
+  from { opacity: 0; transform: translateY(20px) scale(.96); }
+  to   { opacity: 1; transform: translateY(0)    scale(1);   }
+}
+.modal-close {
+  position: absolute; top: var(--sp-3); inset-inline-end: var(--sp-3);
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  display: grid; place-items: center;
+  color: var(--text-2);
+  transition: all var(--t-fast) var(--ease);
+}
+.modal-close:hover { background: var(--border-2); color: var(--text-1); }
+.modal-close svg { width: 16px; height: 16px; }
+
+/* About modal */
+.about-logos {
+  display: flex; align-items: center; justify-content: center;
+  gap: var(--sp-5);
+  margin-bottom: var(--sp-5);
+}
+.about-logo-card {
+  width: 110px; height: 110px;
+  background: var(--logo-card-bg);
+  border-radius: 50%;
+  display: grid; place-items: center;
+  border: 2px solid var(--border-2);
+  flex-shrink: 0;
+  box-shadow: var(--elev-2);
+  transition: transform var(--t-base) var(--ease);
+}
+.about-logo-card:hover { transform: translateY(-4px); }
+.about-logo-card img {
+  width: 96px; height: 96px;
+  object-fit: contain;
+  border-radius: 50%;
+}
+.modal-title {
+  font-size: 24px; font-weight: 700; color: var(--accent);
+  margin: 0 0 var(--sp-2) 0; text-align: center;
+  letter-spacing: -0.01em;
+}
+.modal-subtitle {
+  font-size: 14px; color: var(--text-2);
+  text-align: center;
+  margin: 0 0 var(--sp-5) 0;
+  line-height: 1.6;
+}
+.about-grid {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: var(--sp-3); margin: var(--sp-5) 0;
+}
+.about-item {
+  display: flex; flex-direction: column;
+  gap: var(--sp-1);
+  padding: var(--sp-3);
+  background: var(--bg-2);
+  border: 1px solid var(--border-2);
+  border-radius: var(--r-md);
+}
+.about-item-label {
+  font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase;
+  color: var(--text-3); font-weight: 600;
+}
+.about-item-value {
+  font-size: 14px; font-weight: 500; color: var(--text-1);
+}
+.about-blurb {
+  padding: var(--sp-4);
+  background: var(--bg-2);
+  border-inline-start: 3px solid var(--accent);
+  border-radius: var(--r-md);
+  font-size: 14px;
+  color: var(--text-2);
+  line-height: 1.7;
+  margin-top: var(--sp-3);
+}
+
+/* Help modal */
+.help-section { margin-bottom: var(--sp-5); }
+.help-section-title {
+  font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase;
+  color: var(--text-3); font-weight: 600;
+  margin-bottom: var(--sp-3);
+}
+.help-row {
+  display: flex; align-items: center; gap: var(--sp-3);
+  padding: var(--sp-3);
+  background: var(--bg-2);
+  border: 1px solid var(--border-2);
+  border-radius: var(--r-md);
+  margin-bottom: var(--sp-2);
+  font-size: 14px;
+  color: var(--text-1);
+}
+kbd {
+  display: inline-block;
+  padding: 2px 8px;
+  background: var(--bg-3);
+  border: 1px solid var(--border-3);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-2);
+  min-width: 32px;
+  text-align: center;
+}
+
+/* QR modal */
+.qr-canvas-holder {
+  display: grid; place-items: center;
+  background: #fff;
+  padding: var(--sp-4);
+  border-radius: var(--r-md);
+  margin: var(--sp-4) auto;
+  width: fit-content;
+}
+.qr-url {
+  display: block; text-align: center;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-3);
+  word-break: break-all;
+  padding: var(--sp-2);
+}
+
+/* ============================================================================
+ * 5. RTL adaptations
+ * ============================================================================ */
+[dir="rtl"] .header { flex-direction: row-reverse; }
+[dir="rtl"] .header-right { flex-direction: row-reverse; }
+[dir="rtl"] .brand { flex-direction: row-reverse; }
+[dir="rtl"] .composer { direction: ltr; flex-direction: row-reverse; }
+[dir="rtl"] .composer-input { direction: rtl; text-align: right; }
+[dir="rtl"] .chip { direction: rtl; flex-direction: row-reverse; }
+[dir="rtl"] .footer { flex-direction: row-reverse; }
+
+/* ============================================================================
+ * 6. RESPONSIVE
+ * ============================================================================ */
+@media (max-width: 920px) {
+  .welcome { grid-template-columns: 1fr; gap: var(--sp-5); }
+  .chips { grid-template-columns: 1fr 1fr; }
+  .header { padding: var(--sp-3); }
+  .brand-sub { display: none; }
+  .status-pill { padding: 4px 10px; }
+  .lang-opt { padding: 5px 10px; font-size: 12px; }
+}
+@media (max-width: 540px) {
+  .chips { grid-template-columns: 1fr; }
+  .mic-cta { width: 160px; height: 160px; }
+  .icon-btn { width: 32px; height: 32px; }
+  .footer-text { font-size: 11px; }
+  .modal { padding: var(--sp-4); }
+  .about-grid { grid-template-columns: 1fr; }
+}
+
+/* ============================================================================
+ * 8. v3.2 ADDITIONS — Chat-voice (recording bar + voice bubbles)
+ * ============================================================================ */
+
+/* Recording bar — replaces the composer while recording */
+.composer-recording {
+  display: none;
+  align-items: center;
+  gap: var(--sp-3);
+  width: 100%;
+  padding: 12px 16px;
+  background: var(--bg-1);
+  border: 1.5px solid #ef4444;
+  border-radius: var(--r-pill);
+  box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.12);
+}
+body.is-recording .composer-mic,
+body.is-recording .composer-input,
+body.is-recording .composer-send { display: none !important; }
+body.is-recording .composer-recording { display: flex; }
+
+.rec-pulse {
+  width: 12px; height: 12px;
+  background: #ef4444;
+  border-radius: 50%;
+  flex-shrink: 0;
+  animation: rec-pulse 1.2s infinite;
+}
+@keyframes rec-pulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.4); opacity: 0.5; }
+}
+
+.rec-timer {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  color: var(--text-1);
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+  min-width: 44px;
+}
+
+.rec-waveform {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  height: 32px;
+  overflow: hidden;
+}
+.rec-waveform .bar {
+  width: 3px;
+  min-height: 3px;
+  background: linear-gradient(to top, var(--accent), #ef4444);
+  border-radius: 2px;
+  transition: height 80ms ease-out;
+}
+
+.rec-btn {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: all var(--t-fast) var(--ease);
+}
+.rec-btn svg { width: 16px; height: 16px; }
+.rec-btn.cancel {
+  background: transparent;
+  color: var(--text-3);
+  border: 1px solid var(--border-2);
+}
+.rec-btn.cancel:hover {
+  color: #ef4444;
+  border-color: #ef4444;
+  background: rgba(239, 68, 68, 0.1);
+}
+.rec-btn.send {
+  background: var(--accent);
+  color: #04140a;
+  border: none;
+}
+.rec-btn.send:hover {
+  background: var(--accent-3);
+  transform: scale(1.05);
+}
+.rec-btn.send:disabled,
+.rec-btn.send[disabled] {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Voice bubble — inside a chat message */
+.msg-voice {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: 10px 14px;
+  background: var(--bg-2);
+  border: 1px solid var(--border-2);
+  border-radius: var(--r-md);
+  min-width: 280px;
+  max-width: 420px;
+}
+.msg.is-user .msg-voice {
+  background: rgba(45, 212, 191, 0.18);
+  border-color: rgba(45, 212, 191, 0.4);
+}
+.voice-play-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #04140a;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: all var(--t-fast) var(--ease);
+}
+.voice-play-btn:hover { background: var(--accent-3); }
+.voice-play-btn svg { width: 14px; height: 14px; }
+.voice-play-btn.is-playing {
+  background: #ef4444;
+  color: #fff;
+}
+.voice-bars {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 24px;
+  cursor: pointer;
+  min-width: 100px;
+}
+.voice-bars .bar {
+  flex: 1 1 auto;
+  width: 3px;
+  min-width: 3px;
+  background: var(--text-3);
+  border-radius: 1px;
+  min-height: 4px;
+  max-height: 22px;
+  transition: background var(--t-fast) var(--ease);
+}
+.voice-bars .bar.played {
+  background: var(--accent);
+}
+.voice-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex-shrink: 0;
+  min-width: 38px;
+  text-align: end;
+}
+.voice-duration {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+.voice-transcript-caption {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--text-3);
+  font-style: italic;
+  padding-inline-start: 12px;
+  border-inline-start: 2px solid var(--border-2);
+  line-height: 1.4;
+}
+
+/* Mic button highlight when armed (composer mic) */
+.composer-mic.is-armed {
+  background: #ef4444;
+  color: #fff;
+  border-color: #ef4444;
+  box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.2);
+  animation: rec-pulse 1.2s infinite;
+}
+
+/* Toast for permission errors / non-secure context */
+.voice-toast {
+  position: fixed;
+  bottom: 110px;
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: var(--bg-1);
+  border: 1px solid var(--warn);
+  border-radius: var(--r-md);
+  padding: 12px 18px;
+  font-size: 13px;
+  color: var(--text-1);
+  box-shadow: var(--elev-3);
+  z-index: 60;
+  opacity: 0;
+  pointer-events: none;
+  transition: all var(--t-base) var(--ease);
+  max-width: 90vw;
+  text-align: center;
+}
+.voice-toast.is-visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateX(-50%) translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
-  header {
-    display: flex; align-items: center; justify-content: space-between;
-    margin-bottom: 12px;
-  }
-  h1 { font-size: 18px; margin: 0; color: #93c5fd; }
-  .status { font-size: 12px; opacity: 0.7; }
-  .status.ok  { color: #34d399; }
-  .status.bad { color: #f87171; }
-  .log {
-    height: 65vh; overflow-y: auto;
-    background: #0f172a; border: 1px solid #1e293b;
-    border-radius: 12px; padding: 12px;
-  }
-  .msg {
-    padding: 10px 14px; margin: 6px 0;
-    border-radius: 12px; max-width: 85%;
-    line-height: 1.5; white-space: pre-wrap;
-  }
-  .me  { background: #1e3a8a; margin-left: auto; }
-  .bot { background: #1f2937; }
-  .sys { background: transparent; color: #94a3b8; font-style: italic;
-         text-align: center; max-width: 100%; font-size: 13px; }
-  form { display: flex; gap: 8px; margin-top: 12px; }
-  input {
-    flex: 1; padding: 14px; font-size: 16px;
-    border-radius: 10px; border: 1px solid #334155;
-    background: #0f172a; color: #e5e7eb;
-  }
-  input:focus { outline: 2px solid #3b82f6; }
-  button {
-    padding: 0 20px; font-size: 16px;
-    border-radius: 10px; border: 0;
-    background: #2563eb; color: #fff; cursor: pointer;
-  }
-  button:disabled { opacity: 0.5; cursor: not-allowed; }
-  [dir=rtl] { text-align: right; }
+}
+
+/* ============================================================================
+ * 7. v3.1 ADDITIONS — waveform, idle countdown, banners, latency stats
+ * ============================================================================ */
+
+/* Waveform visualizer inside the big mic when recording */
+.mic-waveform {
+  position: absolute;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  pointer-events: none;
+}
+.mic-cta.is-recording .mic-cta-inner { display: none; }
+.mic-cta.is-recording .mic-waveform { display: flex; }
+.mic-waveform .bar {
+  width: 4px;
+  background: rgba(4, 20, 10, 0.85);
+  border-radius: 2px;
+  transition: height 80ms ease-out;
+  height: 8px;
+}
+
+/* Connection-lost banner (slides down from top, below header) */
+.banner {
+  position: fixed;
+  left: 50%;
+  top: 80px;
+  transform: translateX(-50%) translateY(-300%);
+  background: var(--bg-1);
+  border: 1px solid var(--border-3);
+  border-radius: var(--r-pill);
+  padding: 10px 18px;
+  font-size: 13px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  box-shadow: var(--elev-3);
+  z-index: 200;
+  transition: transform var(--t-base) var(--ease);
+  max-width: 90vw;
+}
+.banner.is-visible {
+  transform: translateX(-50%) translateY(0);
+}
+.banner-warn { border-color: rgba(245, 158, 11, .6); color: var(--warn); }
+.banner-info { border-color: rgba(45, 212, 191, .6); color: var(--accent); }
+.banner svg { width: 14px; height: 14px; }
+.banner-spinner {
+  width: 12px; height: 12px;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: spin 800ms linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Idle reset countdown — appears above the composer area */
+.idle-toast {
+  position: fixed;
+  bottom: 110px;
+  inset-inline-end: var(--sp-5);
+  background: var(--bg-1);
+  border: 1px solid var(--accent);
+  border-radius: var(--r-md);
+  padding: 12px 16px;
+  font-size: 13px;
+  color: var(--text-1);
+  box-shadow: var(--elev-3);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  z-index: 50;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(8px);
+  transition: all var(--t-base) var(--ease);
+}
+.idle-toast.is-visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+.idle-toast button {
+  color: var(--accent);
+  font-weight: 600;
+  font-size: 12px;
+  padding: 2px 8px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--accent);
+}
+.idle-toast button:hover { background: rgba(45, 212, 191, .1); }
+.idle-toast .countdown {
+  font-family: var(--font-mono);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* Latency stats panel inside About modal */
+.latency-stats {
+  margin-top: var(--sp-4);
+  padding: var(--sp-3);
+  background: var(--bg-2);
+  border: 1px solid var(--border-2);
+  border-radius: var(--r-md);
+}
+.latency-stats-title {
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-3);
+  font-weight: 600;
+  margin-bottom: var(--sp-2);
+}
+.latency-stats-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-3);
+}
+.latency-stat-cell {
+  text-align: center;
+  padding: var(--sp-2);
+  background: var(--bg-1);
+  border-radius: var(--r-sm);
+  border: 1px solid var(--border-1);
+}
+.latency-stat-label {
+  font-size: 10px;
+  color: var(--text-3);
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+.latency-stat-value {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--accent);
+  font-family: var(--font-mono);
+  line-height: 1.2;
+}
+.latency-stat-unit {
+  font-size: 10px;
+  color: var(--text-3);
+  font-weight: 400;
+  margin-inline-start: 2px;
+}
+.latency-bars {
+  display: flex;
+  align-items: end;
+  gap: 3px;
+  height: 56px;
+  padding: 0 var(--sp-1);
+  background: var(--bg-1);
+  border-radius: var(--r-sm);
+  border: 1px solid var(--border-1);
+  padding: var(--sp-2);
+}
+.latency-bars .bar {
+  flex: 1;
+  background: linear-gradient(to top, var(--accent), var(--accent-3));
+  border-radius: 2px 2px 0 0;
+  min-height: 4px;
+  transition: height var(--t-base) var(--ease);
+}
+.latency-bars-empty {
+  font-size: 11px;
+  color: var(--text-3);
+  text-align: center;
+  padding: var(--sp-2);
+  font-style: italic;
+}
+
+/* Conversation header (Export button) */
+.conversation-toolbar {
+  display: none;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--sp-2);
+  padding: var(--sp-2) var(--sp-5);
+  border-bottom: 1px solid var(--border-1);
+  background: var(--bg-1);
+}
+.conversation:not([hidden]) ~ .conversation-toolbar,
+body.has-conversation .conversation-toolbar { display: flex; }
+.toolbar-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  font-size: 12px;
+  color: var(--text-2);
+  background: var(--bg-2);
+  border: 1px solid var(--border-2);
+  border-radius: var(--r-pill);
+  transition: all var(--t-fast) var(--ease);
+}
+.toolbar-btn:hover {
+  border-color: var(--accent);
+  color: var(--text-1);
+}
+.toolbar-btn svg { width: 12px; height: 12px; }
+
+/* ===== ascl-final-polish ===== */
+/* ascl-final-polish — TTS audio bubble styling */
+
+/* Wrap container puts the audio control and the replay button on one line. */
+.msg.is-bot .bot-tts-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  flex-wrap: wrap;
+}
+
+/* The native <audio controls> element. We let the browser theme it but
+   constrain its size so it doesn't dominate the bubble. */
+.msg.is-bot audio.bot-tts {
+  height: 36px;
+  max-width: 320px;
+  flex: 1 1 240px;
+  border-radius: 18px;
+  outline: none;
+}
+
+/* The replay button — visible at all times for accessibility. */
+.msg.is-bot .bot-tts-replay {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--border, rgba(148, 163, 184, 0.25));
+  background: var(--bg-2, rgba(30, 41, 59, 0.4));
+  color: var(--accent, #2dd4bf);
+  border-radius: 50%;
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+  flex-shrink: 0;
+}
+.msg.is-bot .bot-tts-replay:hover {
+  transform: scale(1.05);
+  border-color: var(--accent, #2dd4bf);
+  background: rgba(45, 212, 191, 0.12);
+}
+.msg.is-bot .bot-tts-replay:active {
+  transform: scale(0.97);
+}
+
+/* If autoplay was rejected, pulse the replay button so the user notices it. */
+.msg.is-bot .bot-tts-replay.is-blocked {
+  border-color: #f59e0b;
+  color: #f59e0b;
+  animation: ascl-tts-pulse 1.6s ease-in-out infinite;
+}
+@keyframes ascl-tts-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.4); }
+  50%      { box-shadow: 0 0 0 8px rgba(245, 158, 11, 0); }
+}
+
 </style>
 </head>
-<body>
-  <header>
-    <h1>ASCL AI Assistance Tool</h1>
-    <div id="status" class="status">connecting...</div>
-  </header>
-  <div id="log" class="log" aria-live="polite"></div>
-  <form id="f" autocomplete="off">
-    <input id="q" placeholder="Ask about ASCL... / اسأل عن المختبر..." aria-label="Message"/>
-    <button id="send" type="submit">Send</button>
+<body data-theme="dark" data-lang="auto">
+
+<!-- ============================================================================
+ *  HEADER
+ * ============================================================================ -->
+<header class="header">
+  <div class="brand" id="brand-btn" role="button" tabindex="0" aria-label="About ASCL">
+    <div class="brand-logo"><img src="ascl_logo.png" alt="ASCL"></div>
+    <div class="brand-text">
+      <div class="brand-name">ASCL</div>
+      <div class="brand-sub" data-i18n="brand.sub">AI Assistance Tool</div>
+    </div>
+  </div>
+
+  <div class="header-right">
+    <div class="status-pill" id="status-pill" data-state="connecting" title="System status">
+      <span class="status-dot"></span>
+      <span id="status-label" data-i18n="status.connecting">connecting…</span>
+    </div>
+
+    <div class="lang-group" role="group" aria-label="Language">
+      <button class="lang-opt is-active" data-lang="auto" data-i18n="lang.auto">Auto</button>
+      <button class="lang-opt" data-lang="en">EN</button>
+      <button class="lang-opt" data-lang="ar">عربي</button>
+    </div>
+
+    <button class="icon-btn" id="home-btn" title="Home (reset)" aria-label="Home">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2v-5a2 2 0 0 0-2-2 2 2 0 0 0-2 2v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+    </button>
+
+    <button class="icon-btn" id="theme-btn" title="Toggle theme" aria-label="Toggle theme">
+      <svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      <svg class="ic-sun"  viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+    </button>
+
+    <button class="icon-btn" id="help-btn" title="Help" aria-label="Help">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+    </button>
+
+    <button class="icon-btn" id="qr-btn" title="Open on phone" aria-label="QR code">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><line x1="14" y1="14" x2="14" y2="17"/><line x1="14" y1="20" x2="14" y2="21"/><line x1="17" y1="14" x2="21" y2="14"/><line x1="20" y1="17" x2="21" y2="17"/><line x1="17" y1="17" x2="17" y2="21"/></svg>
+    </button>
+
+    <button class="icon-btn" id="fullscreen-btn" title="Fullscreen" aria-label="Fullscreen">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+    </button>
+
+    <button class="icon-btn" id="about-btn" title="About" aria-label="About">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+    </button>
+  </div>
+</header>
+
+<!-- ============================================================================
+ *  MAIN
+ * ============================================================================ -->
+<main class="main">
+  <section class="landing" id="landing">
+    <div class="welcome">
+      <div class="welcome-col" data-lang="en">
+        <h1 class="welcome-title">Welcome</h1>
+        <p class="welcome-body">I am the ASCL AI assistant. Ask me about the lab's mission, projects, team, or achievements — in English or Arabic.</p>
+      </div>
+      <div class="welcome-col" data-lang="ar">
+        <h1 class="welcome-title">أهلاً وسهلاً</h1>
+        <p class="welcome-body">أنا المساعد الذكي لمعمل الأنظمة الآلية والحوسبة. اسألني عن مهمة المعمل ومشاريعه وفريقه وإنجازاته بالعربية أو الإنجليزية.</p>
+      </div>
+    </div>
+
+    <button class="mic-cta" id="mic-cta" aria-label="Tap to speak">
+      <div class="mic-cta-inner">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+        <div class="mic-cta-cap">
+          <span class="cap-en">TAP TO SPEAK</span>
+          <span class="cap-ar">تحدث الآن</span>
+        </div>
+      </div>
+      <div class="mic-waveform" id="mic-waveform" aria-hidden="true">
+        <div class="bar"></div><div class="bar"></div><div class="bar"></div>
+        <div class="bar"></div><div class="bar"></div><div class="bar"></div>
+        <div class="bar"></div><div class="bar"></div><div class="bar"></div>
+        <div class="bar"></div><div class="bar"></div><div class="bar"></div>
+      </div>
+    </button>
+
+    <div class="chips-section">
+      <div class="chips-title" data-i18n="chips.title">Or try one of these questions</div>
+      <div class="chips" id="chips">
+        <button class="chip" data-lang="en" data-q="What does the lab focus on?">
+          <span class="chip-icon">🎯</span><span>What does the lab focus on?</span>
+        </button>
+        <button class="chip" data-lang="en" data-q="Who leads the lab?">
+          <span class="chip-icon">👤</span><span>Who leads the lab?</span>
+        </button>
+        <button class="chip" data-lang="en" data-q="What are the main projects?">
+          <span class="chip-icon">🛠️</span><span>What are the main projects?</span>
+        </button>
+        <button class="chip" data-lang="ar" data-q="ما هي إنجازات المعمل؟">
+          <span class="chip-icon">🏆</span><span>ما هي إنجازات المعمل؟</span>
+        </button>
+        <button class="chip" data-lang="ar" data-q="من هو رئيس المعمل؟">
+          <span class="chip-icon">👤</span><span>من هو رئيس المعمل؟</span>
+        </button>
+        <button class="chip" data-lang="ar" data-q="ما هي البنية التحتية للمعمل؟">
+          <span class="chip-icon">🏛️</span><span>ما هي البنية التحتية للمعمل؟</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <section class="conversation" id="conversation" hidden></section>
+</main>
+
+<!-- conversation toolbar (hidden until a conversation begins) -->
+<div class="conversation-toolbar" id="conversation-toolbar">
+  <button class="toolbar-btn" id="export-btn" title="Export conversation">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+    <span data-i18n="toolbar.export">Export chat</span>
+  </button>
+</div>
+
+<!-- ============================================================================
+ *  COMPOSER
+ * ============================================================================ -->
+<div class="composer-area">
+  <form class="composer" id="composer-form" autocomplete="off">
+    <button type="button" class="composer-mic" id="composer-mic" title="Hold to record voice message" aria-label="Record voice message">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+    </button>
+    <input type="text" class="composer-input" id="composer-input"
+           placeholder="Ask about ASCL... · ‎اسأل عن المعمل…"
+           data-i18n-placeholder="composer.placeholder">
+    <button type="submit" class="composer-send" id="composer-send" title="Send">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+    </button>
+
+    <!-- v3.2 — recording bar (replaces input + buttons during recording) -->
+    <div class="composer-recording" id="composer-recording" role="status" aria-live="polite">
+      <div class="rec-pulse" aria-hidden="true"></div>
+      <span class="rec-timer" id="rec-timer">0:00</span>
+      <div class="rec-waveform" id="rec-waveform" aria-hidden="true">
+        <div class="bar"></div><div class="bar"></div><div class="bar"></div>
+        <div class="bar"></div><div class="bar"></div><div class="bar"></div>
+        <div class="bar"></div><div class="bar"></div><div class="bar"></div>
+        <div class="bar"></div><div class="bar"></div><div class="bar"></div>
+        <div class="bar"></div><div class="bar"></div><div class="bar"></div>
+        <div class="bar"></div><div class="bar"></div><div class="bar"></div>
+        <div class="bar"></div><div class="bar"></div><div class="bar"></div>
+        <div class="bar"></div><div class="bar"></div><div class="bar"></div>
+      </div>
+      <button type="button" class="rec-btn cancel" id="rec-cancel" title="Discard recording" aria-label="Discard recording">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+      <button type="button" class="rec-btn send" id="rec-send" title="Send voice message" aria-label="Send voice message">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+      </button>
+    </div>
   </form>
-  <script src="app.js"></script>
+
+  <!-- v3.2 — voice toast for permission errors -->
+  <div class="voice-toast" id="voice-toast" role="status" aria-live="polite"></div>
+
+  <div class="footer">
+    <div class="footer-logo"><img src="ascl_logo.png" alt="ASCL"></div>
+    <span class="footer-text" data-i18n="footer.text">Automated Systems &amp; Computing Lab — Prince Sultan University · Riyadh</span>
+    <span class="footer-sep">·</span>
+    <div class="footer-logo"><img src="psu_logo.png" alt="PSU"></div>
+  </div>
+</div>
+
+<!-- ============================================================================
+ *  CONNECTION BANNER + IDLE TOAST (v3.1)
+ * ============================================================================ -->
+<div class="banner banner-warn" id="connection-banner" role="status" aria-live="polite">
+  <div class="banner-spinner"></div>
+  <span data-i18n="banner.reconnecting">Reconnecting to the assistant…</span>
+</div>
+
+<div class="idle-toast" id="idle-toast" role="status" aria-live="polite">
+  <span data-i18n="idle.message">Returning to home in</span>
+  <span class="countdown" id="idle-countdown">15</span>
+  <span data-i18n="idle.seconds">s</span>
+  <button id="idle-cancel" data-i18n="idle.cancel">Stay</button>
+</div>
+
+<!-- ============================================================================
+ *  ABOUT MODAL
+ * ============================================================================ -->
+<div class="modal-backdrop" id="about-modal" hidden role="dialog" aria-modal="true">
+  <div class="modal">
+    <button class="modal-close" data-close>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+    <div class="about-logos">
+      <div class="about-logo-card"><img src="ascl_logo.png" alt="ASCL"></div>
+      <div class="about-logo-card"><img src="psu_logo.png" alt="PSU"></div>
+    </div>
+    <h2 class="modal-title" data-i18n="about.title">Automated Systems &amp; Computing Lab</h2>
+    <p class="modal-subtitle" data-i18n="about.subtitle">Prince Sultan University · College of Computer &amp; Information Sciences · Riyadh</p>
+    <div class="about-grid">
+      <div class="about-item">
+        <span class="about-item-label" data-i18n="about.leader">Lab Leader</span>
+        <span class="about-item-value">Prof. Ahmad Taher Azar</span>
+      </div>
+      <div class="about-item">
+        <span class="about-item-label" data-i18n="about.email">Email</span>
+        <span class="about-item-value">ascl@psu.edu.sa</span>
+      </div>
+      <div class="about-item">
+        <span class="about-item-label" data-i18n="about.website">Website</span>
+        <span class="about-item-value">ric.psu.edu.sa/ascl</span>
+      </div>
+      <div class="about-item">
+        <span class="about-item-label" data-i18n="about.phone">Phone</span>
+        <span class="about-item-value">+966 11 494 8909</span>
+      </div>
+      <div class="about-item">
+        <span class="about-item-label" data-i18n="about.founded">Established</span>
+        <span class="about-item-value">December 2021</span>
+      </div>
+      <div class="about-item">
+        <span class="about-item-label" data-i18n="about.grant">Active Grant</span>
+        <span class="about-item-value">RDIA · 2025–2027</span>
+      </div>
+    </div>
+    <p class="about-blurb" data-i18n="about.mission">ASCL advances applied research in robotics, edge AI, computer vision, and autonomous systems, in alignment with Saudi Vision 2030.</p>
+    <p class="about-blurb" data-i18n="about.tech">This assistant runs entirely on a single NVIDIA Jetson AGX Orin — no cloud, no external APIs. Speech, retrieval, and generation execute on-device.</p>
+
+    <div class="latency-stats">
+      <div class="latency-stats-title" data-i18n="latency.title">Recent response times (last 20 queries)</div>
+      <div class="latency-stats-grid">
+        <div class="latency-stat-cell">
+          <div class="latency-stat-label">p50</div>
+          <div class="latency-stat-value" id="lat-p50">—<span class="latency-stat-unit"> ms</span></div>
+        </div>
+        <div class="latency-stat-cell">
+          <div class="latency-stat-label">p95</div>
+          <div class="latency-stat-value" id="lat-p95">—<span class="latency-stat-unit"> ms</span></div>
+        </div>
+        <div class="latency-stat-cell">
+          <div class="latency-stat-label" data-i18n="latency.count">samples</div>
+          <div class="latency-stat-value" id="lat-n">0</div>
+        </div>
+      </div>
+      <div class="latency-bars" id="lat-bars">
+        <div class="latency-bars-empty" data-i18n="latency.empty">No queries yet — ask the assistant something to populate this chart.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================================
+ *  HELP MODAL
+ * ============================================================================ -->
+<div class="modal-backdrop" id="help-modal" hidden role="dialog" aria-modal="true">
+  <div class="modal">
+    <button class="modal-close" data-close>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+    <h2 class="modal-title" data-i18n="help.title">How to use this assistant</h2>
+    <div class="help-section">
+      <div class="help-section-title" data-i18n="help.voice">Voice mode</div>
+      <div class="help-row" data-i18n="help.voice.1">Tap the large microphone in the centre, or press and hold the small mic in the composer.</div>
+      <div class="help-row" data-i18n="help.voice.2">Speak naturally in Arabic or English — the system detects your language.</div>
+      <div class="help-row" data-i18n="help.voice.3">After three failed attempts, the assistant will ask you to type instead.</div>
+    </div>
+    <div class="help-section">
+      <div class="help-section-title" data-i18n="help.shortcuts">Keyboard shortcuts</div>
+      <div class="help-row"><kbd>Space</kbd> <span data-i18n="help.kb.space">hold to talk</span></div>
+      <div class="help-row"><kbd>Enter</kbd> <span data-i18n="help.kb.enter">send the typed message</span></div>
+      <div class="help-row"><kbd>Esc</kbd> <span data-i18n="help.kb.esc">close any open panel</span></div>
+      <div class="help-row"><kbd>F</kbd> <span data-i18n="help.kb.f">toggle fullscreen</span></div>
+      <div class="help-row"><kbd>T</kbd> <span data-i18n="help.kb.t">toggle dark / light theme</span></div>
+      <div class="help-row"><kbd>1</kbd>/<kbd>2</kbd>/<kbd>3</kbd> <span data-i18n="help.kb.lang">switch Auto / English / Arabic</span></div>
+    </div>
+    <div class="help-section">
+      <div class="help-section-title" data-i18n="help.badges">Decision-path badges</div>
+      <div class="help-row"><span class="badge badge-grounded" data-i18n="badge.grounded">Grounded</span> <span data-i18n="help.b.grounded">answer drawn from the lab knowledge base</span></div>
+      <div class="help-row"><span class="badge badge-cached" data-i18n="badge.cached">Cached</span> <span data-i18n="help.b.cached">previously answered, served instantly</span></div>
+      <div class="help-row"><span class="badge badge-unknown" data-i18n="badge.unknown">Unknown</span> <span data-i18n="help.b.unknown">the assistant could not find an answer</span></div>
+      <div class="help-row"><span class="badge badge-rejected" data-i18n="badge.rejected">Rejected</span> <span data-i18n="help.b.rejected">request out of scope</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================================
+ *  QR MODAL
+ * ============================================================================ -->
+<div class="modal-backdrop" id="qr-modal" hidden role="dialog" aria-modal="true">
+  <div class="modal" style="max-width: 460px;">
+    <button class="modal-close" data-close>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+    <h2 class="modal-title" data-i18n="qr.title">Use this assistant on your phone</h2>
+    <p class="modal-subtitle" data-i18n="qr.body">Scan the code below to open this assistant in your browser. Both devices must be on the same lab network.</p>
+    <div class="qr-canvas-holder"><canvas id="qr-canvas"></canvas></div>
+    <code class="qr-url" id="qr-url"></code>
+  </div>
+</div>
+
+<script src="qr.min.js"></script>
+<script src="app.js"></script>
+<script src="voice.js"></script>
+<script src="greeting.js" defer></script>
 </body>
 </html>
