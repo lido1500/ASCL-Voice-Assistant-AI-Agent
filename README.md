@@ -31,7 +31,7 @@ Three requirements shaped the design:
 | **Private** — visitor speech and staff data stay in the lab | Everything runs on the Jetson; a **three-tier privacy classifier** decides what may be answered *before* retrieval |
 | **Always on** — no dependency on the cloud | All models (LLM, embeddings, speech-to-text, text-to-speech) run locally; no network calls at runtime once models are cached |
 
-The system and its evaluation are published in *Expert Systems with Applications* (Elsevier, 2026) — see [Citation](#citation).
+The system and its evaluation are published in *Expert Systems with Applications*, vol. 333, 2027 ([doi:10.1016/j.eswa.2026.133857](https://doi.org/10.1016/j.eswa.2026.133857)) — see [Citation](#citation).
 
 ## Key results
 
@@ -177,9 +177,23 @@ See [CHANGELOG.md](CHANGELOG.md).
 
 ## Citation
 
-If you use this work, please cite the paper (see [CITATION.cff](CITATION.cff)):
+If you use this work, please cite the paper (also available from GitHub's **Cite this repository** button via [CITATION.cff](CITATION.cff)):
 
-> El-Shafai, W., Azar, A. T., et al. *Reason-aware grounding verification with calibrated rejection thresholds for privacy-aware offline Arabic–English edge RAG voice assistants on NVIDIA Jetson.* Expert Systems with Applications, Elsevier, 2026. https://www.sciencedirect.com/science/article/abs/pii/S095741742602765X
+> W. El-Shafai, A. T. Azar, M. A. Khalifa, “Reason-aware grounding verification with calibrated rejection thresholds for privacy-aware offline Arabic–English edge RAG voice assistants on NVIDIA Jetson,” *Expert Systems with Applications*, vol. 333, Part B, Art. no. 133857, 2027. doi: [10.1016/j.eswa.2026.133857](https://doi.org/10.1016/j.eswa.2026.133857)
+
+```bibtex
+@article{ElShafai2027ReasonAware,
+  title   = {Reason-aware grounding verification with calibrated rejection thresholds for privacy-aware offline {Arabic--English} edge {RAG} voice assistants on {NVIDIA Jetson}},
+  author  = {El-Shafai, Walid and Azar, Ahmad Taher and Khalifa, M. A.},
+  journal = {Expert Systems with Applications},
+  volume  = {333},
+  pages   = {133857},
+  year    = {2027},
+  issn    = {0957-4174},
+  doi     = {10.1016/j.eswa.2026.133857},
+  url     = {https://www.sciencedirect.com/science/article/pii/S095741742602765X}
+}
+```
 
 ## Acknowledgements
 

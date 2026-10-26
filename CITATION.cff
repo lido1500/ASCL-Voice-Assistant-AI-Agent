@@ -3,7 +3,7 @@ message: "If you use this software, please cite the accompanying article."
 title: "ASCL AI Assistance Tool"
 abstract: >-
   Offline, bilingual (Arabic/English) retrieval-augmented voice assistant with
-  calibrated grounding verification and a three-tier privacy classifier,
+  a reason-aware Calibrated Grounding Verifier and privacy-intent refusal,
   deployed on a single NVIDIA Jetson AGX Orin 64 GB.
 type: software
 version: 1.1.0
@@ -12,12 +12,13 @@ repository-code: "https://github.com/lido1500/ASCL-Voice-Assistant-AI-Agent"
 license-url: "https://github.com/lido1500/ASCL-Voice-Assistant-AI-Agent/blob/main/LICENSE"
 keywords:
   - retrieval-augmented generation
-  - grounding verification
-  - edge AI
+  - edge artificial intelligence
+  - calibrated grounding verification
+  - hallucination mitigation
+  - Arabic natural language processing
   - NVIDIA Jetson
-  - Arabic NLP
   - voice assistant
-  - privacy by design
+  - offline deployment
 authors:
   - family-names: El-Shafai
     given-names: Walid
@@ -25,17 +26,45 @@ authors:
   - family-names: Azar
     given-names: Ahmad Taher
     affiliation: "Automated Systems and Computing Lab, Prince Sultan University"
-# TODO: complete the author list, volume, article number and DOI from the published version.
+  - family-names: Khalifa
+    given-names: M. A.
+identifiers:
+  - type: doi
+    value: 10.1016/j.eswa.2026.133857
+    description: "Accompanying journal article"
 preferred-citation:
   type: article
   title: "Reason-aware grounding verification with calibrated rejection thresholds for privacy-aware offline Arabic–English edge RAG voice assistants on NVIDIA Jetson"
-  journal: "Expert Systems with Applications"
-  publisher:
-    name: "Elsevier"
-  year: 2026
-  url: "https://www.sciencedirect.com/science/article/abs/pii/S095741742602765X"
   authors:
     - family-names: El-Shafai
       given-names: Walid
     - family-names: Azar
       given-names: Ahmad Taher
+    - family-names: Khalifa
+      given-names: M. A.
+  journal: "Expert Systems with Applications"
+  publisher:
+    name: "Elsevier"
+  volume: 333
+  issue: "Part B"
+  start: 133857
+  year: 2027
+  issn: 0957-4174
+  doi: 10.1016/j.eswa.2026.133857
+  url: "https://www.sciencedirect.com/science/article/pii/S095741742602765X"
+  keywords:
+    - Retrieval-augmented generation
+    - Edge artificial intelligence
+    - Large language models
+    - Calibrated grounding verification
+    - Hallucination mitigation
+    - Over-rejection
+    - Bilingual question answering
+    - Arabic natural language processing
+    - Privacy-aware artificial intelligence
+    - Saudi personal data protection law
+    - NVIDIA Jetson
+    - Voice assistant
+    - Offline deployment
+    - Safety–utility trade-off
+    - Pareto ablation
