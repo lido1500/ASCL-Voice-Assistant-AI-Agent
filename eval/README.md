@@ -1,3 +1,5 @@
+> **Note (v1.1.0):** this file documents the evaluation package as it was first delivered. For the current, verified procedure and expected numbers see [docs/REPRODUCIBILITY.md](../docs/REPRODUCIBILITY.md).
+
 # ASCL Evaluation Suite — Package A (Measurement Infrastructure)
 
 This package adds a reproducible, paper-ready evaluation infrastructure to

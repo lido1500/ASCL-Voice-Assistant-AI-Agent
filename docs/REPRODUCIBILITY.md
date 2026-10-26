@@ -1,177 +1,70 @@
-# Reproducibility Guide — ASCL AI Assistance Tool
+# Reproducibility
 
-This document accompanies the public GitHub release of the ASCL AI Assistance
-Tool and supports independent verification of the experimental results
-reported in the paper.
+How to re-verify, and if needed re-run, the experiments reported in the paper.
 
-## What this release contains
+> The exact code that produced the paper's numbers is frozen on branch **`paper-v1.0.0`**. `v1.1.0` adds the kiosk/browser-voice layer, which does not change any reported number (the evaluation drives `/v1/chat`). To reproduce byte-for-byte: `git checkout paper-v1.0.0`.
 
-| Directory / File | Contents |
+## What is archived
+
+| Path | Contents |
 |---|---|
-| `src/ascl/` | Production source code (Python 3.8) |
-| `eval/data/eval_queries.jsonl` | 90-query labeled evaluation set |
-| `eval/data/voice_queries.jsonl` | 20-query voice evaluation subset |
-| `eval/scripts/` | Evaluation harness, judge, rescore scripts |
-| `eval/results/` | Pre-computed experimental results (CSV + JSON) |
-| `paper/figures_v5/` | Final paper figures (PDF, IEEE-compliant) |
+| `eval/data/eval_queries.jsonl` | 90 labelled text queries (EN + AR; in-scope and out-of-scope) |
+| `eval/data/privacy_queries.jsonl` | Privacy-intent queries |
+| `eval/data/voice_queries.jsonl` | 20 voice queries |
+| `eval/results/<cell>_<timestamp>/` | Per cell: `raw_responses.jsonl`, `results.csv`, `results_judged.csv`, `judge_log.jsonl`, `summary.md`, `power.log` (tegrastats), and `agent.log` for the verifier matrix |
+| `eval/results/voice_v2_*_{cold,warm}/` | Voice latency breakdowns |
+| `eval/scripts/` | Harness, judge, rescoring, figure scripts, claim checker |
+| `paper/figures_v5/` | Final figures |
 | `paper/data/paper_data.json` | Machine-readable headline metrics |
-| `data/knowledge/{en,ar}/` | Bilingual knowledge base (20 markdown files) |
-| `requirements.txt` | Pinned Python dependencies |
-| `LICENSE` | MIT license |
 
-## Hardware requirements for reproduction
+## 1. Re-verify the paper's numbers (minutes, no models needed)
 
-| Component | Minimum | Recommended |
+```bash
+python3 eval/scripts/verify_paper_claims.py      # expect: 40/40 PASSED
+```
+
+The script recomputes every numerical claim from the archived CSVs.
+
+| Cell | Result folder | Archived value |
 |---|---|---|
-| GPU | NVIDIA Jetson Xavier NX (8GB) | NVIDIA Jetson AGX Orin 64GB |
-| RAM | 8 GB | 64 GB |
-| Storage | 20 GB free | 100 GB free |
-| OS | Ubuntu 20.04 | Ubuntu 20.04 + JetPack 5.1.2 |
+| Strict-prompt verifier baseline | `ablation_verifier_20260425-163948` | p50 4,380 ms; over-rejection 40 % |
+| Deployed (7B, τ = 0.85) | `ablation_verifier_v3_7b_t085_20260425-193125` | p50 5,182 ms; over-rejection 4 % |
+| Voice, cold | `voice_v2_20260426-055641_cold` | p50 6,915 ms; 20/20 |
+| Voice, warm | `voice_v2_20260426-055456_warm` | p50 11 ms; 20/20 |
 
-For non-Jetson reproduction (e.g., RTX 3090 or 4090 desktop GPU), modify the
-PyTorch wheel selection in `requirements.txt` to use the appropriate CUDA
-build. Latency results will differ but qualitative conclusions hold.
+## 2. Re-run the experiments (hours, Jetson required)
 
-## Software dependencies (pinned)
-
-Critical version constraints due to ARM64/Jetson compatibility:
-
-```
-python==3.8                         # JetPack 5.1.2 system limitation
-torch==2.0.0+nv23.05                 # NVIDIA L4T wheel for Jetson
-chromadb==0.4.24                     # Compatible with python 3.8
-faster-whisper==1.0.3                # CTranslate2-based, INT8 capable
-piper-tts==1.0.0                     # Offline ONNX inference
-sqlite3>=3.35.0                      # Manually compiled, LD_LIBRARY_PATH
-```
-
-We avoid `posthog>=4.0.0` (requires Python ≥ 3.9) and `bangla>0.0.2` (introduces
-Python ≥ 3.9 transitive dependencies). Workarounds are pinned in
-`requirements.txt`.
-
-## Reproduction workflow
-
-### Step 1 — Environment setup (one-time, ~30 minutes)
+Prerequisites: installation per [INSTALLATION.md](INSTALLATION.md), MAXN power mode, and the models:
 
 ```bash
-git clone https://github.com/[REPO_PATH]/ascl-voice-agent.git
-cd ascl-voice-agent
-
-# Compile SQLite 3.45.2 (required by ChromaDB 0.4.24)
-./scripts/compile_sqlite.sh
-
-# Set up Python 3.8 venv
-python3.8 -m venv .venv
-source activate_agent.sh
-
-# Install Python dependencies (uses NVIDIA L4T PyTorch wheel)
-pip install -r requirements.txt
-
-# Pull Ollama models
-ollama pull qwen2.5:7b-instruct-q4_K_M
-ollama pull qwen2.5:3b
-ollama pull aya-expanse:8b   # only needed to reproduce Phase A baseline
+WITH_AYA=1 bash scripts/ollama_pull_models.sh   # qwen2.5:7b, qwen2.5:3b, aya-expanse:8b
 ```
 
-### Step 2 — Reproduce Phase A baseline (~3 hours)
-
-```bash
-./eval/scripts/run_comparison.sh
-```
-
-This runs all three LLMs (Qwen-7B, Aya-8B, Qwen-3B) on the 90-query eval set,
-applies LLM-as-judge, and produces:
-- `eval/results/qwen7b_<TS>/` (and similar for aya8b, qwen3b)
-- Each contains `results.csv`, `results_judged.csv`, `summary.md`
-
-### Step 3 — Reproduce Phase B ablation (~50 minutes)
-
-```bash
-./eval/scripts/run_ablation.sh           # 4 conditions: baseline / verifier strict / privacy / both
-./eval/scripts/run_ablation_phase_b.sh   # 2 cells with relaxed v2 verifier
-```
-
-### Step 4 — Reproduce Phase B+ 2D matrix (~50 minutes)
-
-```bash
-./eval/scripts/run_ablation_bplus.sh     # 3 NEW cells (3B+t085, 7B+t095, 7B+t085)
-```
-
-### Step 5 — Generate the paper tables and figures
-
-```bash
-python3 eval/scripts/rescore_ablation_bplus_fixed.py    # corrected directory matching
-python3 eval/scripts/figures_v5.py --out-dir paper/figures_v5
-```
-
-### Step 6 — Reproduce voice pipeline evaluation (~10 minutes)
-
-```bash
-./run_ascl.sh api &     # start the agent
-sleep 60                # wait for Qwen-7B to load
-python3 eval/scripts/run_voice_eval_v2.py --mode synthetic
-python3 eval/scripts/figures_voice.py --out-dir paper/figures_v5
-```
-
-## Expected reproduced numbers
-
-After Steps 2-6, your `rescore_ablation_bplus_fixed.py` output should match
-within ±2 percentage points of:
-
-| Condition | Confident halluc | Over-rejection | p50 latency |
+| Phase | Command | Duration (approx.) | Produces |
 |---|---|---|---|
-| baseline | 4.0% ± 2pp | 0% | 2807ms ± 200ms |
-| strict v1 | 2.0% ± 2pp | 40% ± 4pp | 4378ms ± 300ms |
-| 3B+t095 | 4.0% ± 2pp | 22% ± 4pp | 3939ms ± 300ms |
-| 3B+t085 | 4.0% ± 2pp | 40% ± 4pp | 3998ms ± 300ms |
-| 7B+t095 | 8.0% ± 2pp | 4% ± 2pp | 5139ms ± 400ms |
-| 7B+t085 ★ | 4.0% ± 2pp | 4% ± 2pp | 5178ms ± 400ms |
+| A — backbone comparison | `bash eval/scripts/run_comparison.sh` | 3 h | `qwen7b_*`, `aya8b_*`, `qwen3b_*` |
+| B — safety ablation | `bash eval/scripts/run_ablation.sh` and `bash eval/scripts/run_ablation_phase_b.sh` | 50 min | `ablation_baseline/verifier/privacy/both*` |
+| B+ — verifier size × threshold | `bash eval/scripts/run_ablation_bplus.sh` | 50 min | `ablation_verifier_v3_{3b_t085,7b_t095,7b_t085}_*` |
+| Tables and figures | `python3 eval/scripts/rescore_ablation_bplus_fixed.py` then `python3 eval/scripts/figures_v5.py --out-dir paper/figures_v5` | minutes | Tables, figures |
+| Voice | Start `./run_ascl.sh api`, then `python3 eval/scripts/run_voice_eval_v2_1.py --mode synthetic` | 10 min | `voice_v2_*` |
 
-Variability comes from:
-- LLM stochasticity (even at temperature 0, Ollama's batched inference
-  introduces minor non-determinism)
-- LLM-as-judge stochasticity (Qwen-3B judge model)
-- System thermal state during Jetson runs
+The ablation scripts start and stop the agent themselves with the right environment per cell (`USE_VERIFIER`, `USE_PRIVACY`, `VERIFIER_MODEL`, `VERIFIER_REJECTION_THRESHOLD`) and run the LLM-as-judge (`qwen2.5:3b`). Stop any running agent first (port 8080).
 
-## Citation
+## 3. Expected agreement
 
-If you use this code or the deployed methodology in your research, please cite:
+Re-runs will not match digit-for-digit. Within ± 2 percentage points (rates) and a few hundred ms (latency) of:
 
-```bibtex
-@article{elshafai2026calibrated,
-  title   = {Calibrated Grounding Verification for Bilingual Edge-Deployed
-             Retrieval-Augmented Generation: A Two-Dimensional Pareto Analysis
-             on NVIDIA Jetson Orin},
-  author  = {El-Shafai, Walid and [co-authors]},
-  journal = {Expert Systems with Applications},
-  year    = {2026},
-  note    = {Under review.}
-}
-```
+| Cell | Confident hallucination | Over-rejection | p50 latency |
+|---|---|---|---|
+| No verifier | 4.0 % | 0 % | ≈ 2,807 ms |
+| Strict verifier (v1) | 2.0 % | 40 % | ≈ 4,378 ms |
+| 3B, τ = 0.95 | 4.0 % | 22 % | ≈ 3,939 ms |
+| 3B, τ = 0.85 | 4.0 % | 40 % | ≈ 3,998 ms |
+| 7B, τ = 0.95 | 8.0 % | 4 % | ≈ 5,139 ms |
+| **7B, τ = 0.85 (deployed)** | **4.0 %** | **4 %** | ≈ 5,178 ms |
 
-## Issues and contact
+Sources of variance: Ollama batching non-determinism even at temperature 0, judge stochasticity, Jetson thermal state. The robust effect is the over-rejection reduction; one- or two-case differences on n = 50 are within sampling noise (the paper reports Wilson intervals).
 
-Report reproduction issues at:
-- GitHub Issues: [REPO_URL]/issues
-- Email: [contact email]
+## Environment of record
 
-Patent (Saudi): SA 19434 + the Path C continuation in this work. Code is MIT
-licensed; patent claims do not affect academic / non-commercial reproduction.
-
-## Acknowledgments
-
-Funded in part by the Saudi Authority for Research, Development and Innovation
-(RDIA) under grant #[GRANT_ID], total SAR 3,308,818.
-
-Hardware donated by [vendor TBC]. Computing resources provided by Prince
-Sultan University Office of Research and Innovation.
-
-## Acknowledgment of variability
-
-The numbers in `paper/data/paper_data.json` are the specific run reproduced for
-the paper. Independent runs will produce slightly different numbers due to LLM
-stochasticity. The qualitative findings (the 2D matrix shape, the Pareto
-frontier, the language asymmetry) are robust across runs.
-
-For exact-bit reproducibility, consult `eval/results/<TIMESTAMP>/` directories
-which contain the original CSV outputs from the paper run.
+Jetson AGX Orin 64 GB, JetPack 5.1.2 (L4T 35.4.1), Ubuntu 20.04, Python 3.8.10, torch 2.0.0+nv23.05, chromadb 0.4.24, faster-whisper 1.0.3, Ollama with `qwen2.5:7b-instruct-q4_K_M`, MAXN. Exact Python packages: `requirements-freeze.txt`.

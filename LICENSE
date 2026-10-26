@@ -5,13 +5,15 @@ Permission is hereby granted, free of charge, to members of Prince Sultan
 University and authorized ASCL collaborators, to use, copy, and modify
 this software for internal research, teaching, and demonstration purposes.
 
-Third-party components retain their own licenses:
+Third-party components retain their own licenses. Components used by the
+deployed system include:
 
-- Qwen3-8B (Alibaba / Tongyi Qwen): Apache License 2.0
-- Gemma 4 (Google DeepMind): Gemma Terms of Use
+- Qwen2.5-7B-Instruct (Alibaba Qwen): Apache License 2.0
+- Qwen2.5-3B (evaluation judge / ablation only): see its model card license
+- Aya Expanse 8B (Phase A baseline only): CC-BY-NC 4.0
 - BAAI/bge-m3 (BAAI): MIT License
 - faster-whisper (SYSTRAN): MIT License
-- Piper (rhasspy): MIT License
+- Piper (rhasspy): MIT License; voice models per their model cards
 - ChromaDB: Apache License 2.0
 - FastAPI / Starlette / Uvicorn: MIT License
 
