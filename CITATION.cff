@@ -25,10 +25,10 @@ authors:
   - family-names: Azar
     given-names: Ahmad Taher
     affiliation: "Automated Systems and Computing Lab, Prince Sultan University"
-# TODO: complete the author list, full article title, volume and DOI from the published version.
+# TODO: complete the author list, volume, article number and DOI from the published version.
 preferred-citation:
   type: article
-  title: "Reason-Aware Grounding Verification with Calibrated Rejection Thresholds"
+  title: "Reason-aware grounding verification with calibrated rejection thresholds for privacy-aware offline Arabic–English edge RAG voice assistants on NVIDIA Jetson"
   journal: "Expert Systems with Applications"
   publisher:
     name: "Elsevier"

@@ -179,7 +179,7 @@ See [CHANGELOG.md](CHANGELOG.md).
 
 If you use this work, please cite the paper (see [CITATION.cff](CITATION.cff)):
 
-> El-Shafai, W., Azar, A. T., et al. *Reason-Aware Grounding Verification with Calibrated Rejection Thresholds.* Expert Systems with Applications, Elsevier, 2026. https://www.sciencedirect.com/science/article/abs/pii/S095741742602765X
+> El-Shafai, W., Azar, A. T., et al. *Reason-aware grounding verification with calibrated rejection thresholds for privacy-aware offline Arabic–English edge RAG voice assistants on NVIDIA Jetson.* Expert Systems with Applications, Elsevier, 2026. https://www.sciencedirect.com/science/article/abs/pii/S095741742602765X
 
 ## Acknowledgements
 
